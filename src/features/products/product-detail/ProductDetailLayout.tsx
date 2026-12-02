@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import Script from 'next/script';
 import { ShieldCheck, Truck, Download, ChevronRight, Check, ShoppingCart } from 'lucide-react';
 import { useCartStore } from '@/store/cart';
 import Breadcrumb from '@/components/layout/Breadcrumb';
@@ -83,8 +82,7 @@ export default function ProductDetailLayout({
 
   return (
     <>
-      <Script
-        id={`product-schema-${product.slug || 'detail'}`}
+      <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
       />
@@ -97,7 +95,16 @@ export default function ProductDetailLayout({
           <div className="w-full lg:w-1/2 min-w-0 p-5 lg:p-12 bg-gradient-to-b from-[#F8FAFC] to-white flex flex-col items-center justify-start border-b lg:border-b-0 lg:border-r border-navy-50">
             <div className="relative w-full max-w-lg aspect-square lg:aspect-square bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden p-4 mb-6 group transition-all duration-300 hover:shadow-md hover:border-slate-200">
               <Image
-                src={product.galleryUrls?.[activeImage] || product.galleryUrls?.[0] || product.imageUrl || '/productsImage/brc-t16-single-brake-1.jpg'}
+                src={
+                  product.galleryUrls?.[activeImage] ||
+                  product.galleryUrls?.[0] ||
+                  product.imageUrl ||
+                  (product.category === 'Spring Brake'
+                    ? '/productsImage/brc-t3030-mgm-spring-brake-7-v2.jpg'
+                    : product.category === 'Air Disc Actuator'
+                      ? '/productsImage/brc-t2424-short-stroke-combo-18.jpg'
+                      : '/productsImage/brc-t16-single-brake-1.jpg')
+                }
                 alt={activeImage === 0 ? `${product.name} - Commercial Air Brake Chamber Photo` : `${product.name} - Technical Dimensions and Schematic Drawing`}
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
@@ -263,6 +270,18 @@ export default function ProductDetailLayout({
                         <tr className="hover:bg-slate-50 transition-colors">
                           <td className="px-4 py-3 sm:px-5 sm:py-4 font-semibold text-navy-900">Air Port Thread Size (M)</td>
                           <td className="px-4 py-3 sm:px-5 sm:py-4 text-navy-700">{product.specifications.inletPortThreadSize}</td>
+                        </tr>
+                      )}
+                      {product.specifications.portAngle && (
+                        <tr className="hover:bg-slate-50 transition-colors">
+                          <td className="px-4 py-3 sm:px-5 sm:py-4 font-semibold text-navy-900">Port Angle</td>
+                          <td className="px-4 py-3 sm:px-5 sm:py-4 text-navy-700">{product.specifications.portAngle}</td>
+                        </tr>
+                      )}
+                      {product.specifications.flangeThickness && (
+                        <tr className="hover:bg-slate-50 transition-colors">
+                          <td className="px-4 py-3 sm:px-5 sm:py-4 font-semibold text-navy-900">Flange Thickness</td>
+                          <td className="px-4 py-3 sm:px-5 sm:py-4 text-navy-700">{product.specifications.flangeThickness}</td>
                         </tr>
                       )}
                       {product.specifications.hydraulicPortSize && (

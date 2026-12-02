@@ -1,4 +1,3 @@
-import Script from 'next/script';
 import React from 'react';
 
 export interface BreadcrumbSchemaItem {
@@ -24,8 +23,7 @@ export default function BreadcrumbSchema({ items }: { items: BreadcrumbSchemaIte
   };
 
   return (
-    <Script
-      id="breadcrumb-schema"
+    <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
     />

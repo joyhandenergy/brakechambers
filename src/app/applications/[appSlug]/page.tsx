@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { APPLICATION_DATA } from '@/data/applicationsData';
 import ApplicationDetailClient from '@/features/applications/components/ApplicationDetailClient';
+import { buildPageMetadata } from '@/lib/seo';
 
 export async function generateMetadata(props: { params: Promise<{ appSlug: string }> }): Promise<Metadata> {
   const params = await props.params;
@@ -13,36 +14,15 @@ export async function generateMetadata(props: { params: Promise<{ appSlug: strin
     };
   }
 
-  const url = `/applications/${params.appSlug}`;
-
-  return {
+  return buildPageMetadata({
     title: data.metaTitle || `${data.title} | BRC Air Brake Chambers`,
     description: data.metaDesc || data.desc,
-    keywords: data.keywords.join(', '),
-    alternates: {
-      canonical: url,
-    },
-    openGraph: {
-      title: data.metaTitle || `${data.title} | BRC Air Brake Chambers`,
-      description: data.metaDesc || data.desc,
-      type: 'article',
-      url: url,
-      images: [
-        {
-          url: data.heroImage || '/images/og-default.jpg',
-          width: 1200,
-          height: 630,
-          alt: data.title,
-        }
-      ]
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: `${data.title} | BRC Air Brake Chambers`,
-      description: data.desc,
-      images: [data.heroImage || '/images/og-default.jpg'],
-    }
-  };
+    path: `/applications/${params.appSlug}`,
+    keywords: data.keywords,
+    image: data.heroImage || '/images/pageheaders/brc_application.jpg',
+    imageAlt: data.title,
+    type: 'article',
+  });
 }
 
 export function generateStaticParams() {

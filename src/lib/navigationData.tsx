@@ -181,7 +181,7 @@ export const OEM_MENU: MegaMenuConfig = {
       links: [
         { label: 'ZF / WABCO Equivalents', href: '/oem-cross-reference/zf-wabco' },
         { label: 'Knorr-Bremse Equivalents', href: '/oem-cross-reference/knorr-bremse' },
-        { label: 'SORL Equivalents', href: '/oem-cross-reference/sorl' },
+        { label: 'Isuzu Equivalents', href: '/oem-cross-reference/isuzu' },
       ]
     },
 

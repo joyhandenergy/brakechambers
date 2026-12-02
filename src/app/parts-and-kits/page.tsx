@@ -1,7 +1,9 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import Script from 'next/script';
 import { getProducts, getPageSeo } from '@/sanity/queries';
+import { buildPageMetadata } from '@/lib/seo';
+import { filterProductsBySearchParams } from '@/lib/listingFilters';
+import { paginateItems, parsePageParam, PRODUCT_PAGE_SIZE, type RawSearchParams } from '@/lib/pagination';
 import ProductListingLayout from '@/features/products/components/ProductListingLayout';
 import GlobalFAQAccordion from '@/components/ui/GlobalFAQAccordion';
 import SectionHeader from '@/components/ui/SectionHeader';
@@ -10,46 +12,38 @@ import Link from 'next/link';
 
 export const revalidate = 60;
 
-export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getPageSeo('/parts-and-kits');
+export async function generateMetadata(props: {
+  searchParams?: Promise<RawSearchParams>;
+}): Promise<Metadata> {
+  const searchParams = props.searchParams ? await props.searchParams : undefined;
+  const [seo, allProducts] = await Promise.all([getPageSeo('/parts-and-kits'), getProducts()]);
+  const filtered = filterProductsBySearchParams(
+    allProducts.filter((c) => c.category === 'Parts & Kits'),
+    searchParams
+  );
+  const { currentPage } = paginateItems(filtered, parsePageParam(searchParams), PRODUCT_PAGE_SIZE);
+
   const title = seo?.title || 'Brake Chamber Parts & Kits: Diaphragms, Caging Bolts & Hardware | BRC';
   const description = seo?.description || 'Factory-direct brake chamber parts and kits. Diaphragms, caging bolts, clevis pins, and rebuild kits. Direct OEM fitment. In-stock and ready to ship worldwide.';
   const keywords = seo?.keywords?.length
     ? seo.keywords
     : ['Brake Chamber Accessories', 'Replacement Diaphragms', 'Clevis Kits', 'Commercial Air Brakes', 'Bendix Replacement', 'Meritor Replacement'];
 
-  return {
+  return buildPageMetadata({
     title,
     description,
+    path: '/parts-and-kits',
     keywords,
-    alternates: {
-      canonical: 'https://www.brakechambers.com/parts-and-kits',
-    },
-    openGraph: {
-      title,
-      description,
-      url: 'https://www.brakechambers.com/parts-and-kits',
-      type: 'website',
-    },
-  };
+    image: '/images/products/brc-brake-chamber-replacement-parts-kits.jpg',
+    page: currentPage,
+    queryParams: searchParams,
+  });
 }
 
-export default async function ChamberPartsKitsPage(props: { searchParams?: Promise<{ [key: string]: string | string[] | undefined }> }) {
+export default async function ChamberPartsKitsPage(props: { searchParams?: Promise<RawSearchParams> }) {
   const allProducts = await getProducts();
   const searchParams = props.searchParams ? await props.searchParams : undefined;
-  
-  // Base Filter for Parts & Kits
-  let products = allProducts.filter(c => c.category === 'Parts & Kits');
-
-  // Basic filters for main page
-  if (searchParams?.filter) {
-    const filter = (searchParams.filter as string).toLowerCase();
-    products = products.filter(c => 
-      c.name.toLowerCase().includes(filter) || 
-      c.type?.toLowerCase().includes(filter) ||
-      c.brakingMethod?.toLowerCase().includes(filter)
-    );
-  }
+  const products = allProducts.filter((c) => c.category === 'Parts & Kits');
 
 
   const seoContent = (
@@ -175,7 +169,7 @@ export default async function ChamberPartsKitsPage(props: { searchParams?: Promi
         </div>
       </section>
 
-      <Script id="parts-schema" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
         {
           "@context": "https://schema.org",
           "@type": "CollectionPage",

@@ -1,6 +1,7 @@
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { getBlogPosts, getBlogPostBySlug } from '@/sanity/queries';
 import BlogPostClient from '@/features/blog/components/BlogPostClient';
+import { buildPageMetadata } from '@/lib/seo';
 
 interface BlogPostPageProps {
   params: Promise<{
@@ -37,39 +38,29 @@ export async function generateMetadata({ params }: BlogPostPageProps) {
   const title = post.metaTitle || `${post.title} | BRC Brake Chambers`;
   const description = post.metaDescription || post.excerpt;
 
-  return {
+  return buildPageMetadata({
     title,
     description,
+    path: `/blog/${canonicalSlug}`,
     keywords: post.tags,
-    alternates: {
-      canonical: `https://www.brakechambers.com/blog/${canonicalSlug}`,
-    },
-    openGraph: {
-      title,
-      description,
-      url: `https://www.brakechambers.com/blog/${canonicalSlug}`,
-      images: post.imageUrl ? [{ url: post.imageUrl }] : undefined,
-      type: 'article',
-    },
-  };
+    image: post.imageUrl || '/images/pageheaders/brc_blog.jpg',
+    imageAlt: post.title,
+    type: 'article',
+  });
 }
 
-// Generate static params for all known blog posts at build time
+// Generate static params for canonical blog posts at build time
 export async function generateStaticParams() {
   const posts = await getBlogPosts();
-  const allSlugs = new Set<string>();
-  posts.forEach(post => {
-    allSlugs.add(post.slug);
-  });
-  Object.keys(slugAliases).forEach(alias => {
-    allSlugs.add(alias);
-  });
-  return Array.from(allSlugs).map((slug) => ({ slug }));
+  return posts.map((post) => ({ slug: post.slug }));
 }
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const { slug } = await params;
   const canonicalSlug = resolveSlug(slug);
+  if (slug !== canonicalSlug) {
+    permanentRedirect(`/blog/${canonicalSlug}`);
+  }
   const allPosts = await getBlogPosts();
   const postIndex = allPosts.findIndex((p) => p.slug === canonicalSlug || p.slug === slug);
 

@@ -4,6 +4,7 @@ import PageHeader from '@/components/layout/PageHeader';
 import QuoteClient from '@/features/quote/components/QuoteClient';
 import { Calculator } from 'lucide-react';
 import { getPageSeo } from '@/sanity/queries';
+import { buildPageMetadata } from '@/lib/seo';
 
 export const revalidate = 60;
 
@@ -12,20 +13,13 @@ export async function generateMetadata() {
   const title = seo?.title || 'Global Wholesale RFQ | BRC Brake Chambers';
   const description = seo?.description || 'Request a quote for bulk orders, full containers, or OEM partnerships for our heavy-duty commercial air brake chambers.';
 
-  return {
+  return buildPageMetadata({
     title,
     description,
+    path: '/quote',
     keywords: seo?.keywords?.length ? seo.keywords : ['Brake Chamber Quote', 'Wholesale Air Brakes', 'Factory Direct Pricing'],
-    alternates: {
-      canonical: 'https://www.brakechambers.com/quote',
-    },
-    openGraph: {
-      title,
-      description,
-      url: 'https://www.brakechambers.com/quote',
-      type: 'website',
-    },
-  };
+    image: '/images/pageheaders/brc_quote.jpg',
+  });
 }
 
 export default function QuotePage() {

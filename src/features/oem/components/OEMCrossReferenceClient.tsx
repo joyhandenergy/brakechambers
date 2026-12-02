@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { fadeInUp, staggerContainer } from '@/lib/animations';
 import OEMSearchForm from '@/features/oem/components/OEMSearchForm';
 import { BRAKE_CHAMBERS } from '@/lib/data';
+import { matchBrandChambers } from '@/lib/oemBrandMatching';
 import type { BrakeChamber } from '@/types';
 
 import PageHeader from '@/components/layout/PageHeader';
@@ -117,7 +118,7 @@ export default function OEMCrossReferenceClient({ products }: OEMCrossReferenceC
               { name: 'TSE', path: 'tse', color: 'amber', region: 'North America', desc: 'View TSE brake chamber replacements' },
               { name: 'ZF / WABCO', path: 'zf-wabco', color: 'navy', region: 'Europe / Global', desc: 'View ZF/WABCO brake chamber replacements' },
               { name: 'Knorr-Bremse', path: 'knorr-bremse', color: 'navy', region: 'Europe / Global', desc: 'View Knorr-Bremse replacements' },
-              { name: 'SORL', path: 'sorl', color: 'navy', region: 'Europe / Global', desc: 'View SORL brake chamber replacements' }
+              { name: 'WABCO', path: 'wabco', color: 'navy', region: 'Europe / Global', desc: 'View WABCO brake chamber replacements' }
             ].map((brand) => (
               <motion.div key={brand.name} variants={fadeInUp}>
                 <Link 
@@ -139,6 +140,47 @@ export default function OEMCrossReferenceClient({ products }: OEMCrossReferenceC
               </motion.div>
             ))}
           </motion.div>
+
+          {/* All Additional Active Brand & Vehicle Hubs (Eliminates Orphan Pages) */}
+          {(() => {
+            const extraBrands = [
+              { slug: 'automann', name: 'Automann' },
+              { slug: 'tse-brakes', name: 'TSE Brakes' },
+              { slug: 'man', name: 'MAN' },
+              { slug: 'mercedes-benz', name: 'Mercedes-Benz Trucks' },
+              { slug: 'bpw', name: 'BPW' },
+              { slug: 'isuzu', name: 'Isuzu' },
+              { slug: 'hino', name: 'Hino' },
+              { slug: 'hino-isuzu', name: 'Hino / Isuzu' },
+              { slug: 'fuso', name: 'Fuso' },
+              { slug: 'mitsubishi-fuso', name: 'Mitsubishi Fuso' },
+              { slug: 'nissan', name: 'Nissan' },
+              { slug: 'nissan-ud', name: 'Nissan UD' },
+              { slug: 'kamaz', name: 'Kamaz' },
+              { slug: 'tayo-bc', name: 'Tayo-BC' },
+              { slug: 'kenno', name: 'KENNO' },
+              { slug: 'oem-interchange', name: 'OEM Interchange' },
+            ].filter((b) => matchBrandChambers(activeProducts, b.slug, b.name).length > 0);
+            if (extraBrands.length === 0) return null;
+            return (
+              <div className="mt-10 max-w-6xl mx-auto text-center">
+                <p className="text-xs font-extrabold uppercase tracking-widest text-slate-500 mb-4">
+                  Additional OEM, Truck &amp; Trailer Brand Directories
+                </p>
+                <div className="flex flex-wrap justify-center gap-2.5">
+                  {extraBrands.map((b) => (
+                    <Link
+                      key={b.slug}
+                      href={`/oem-cross-reference/${b.slug}`}
+                      className="px-4 py-2 rounded-full bg-white border border-slate-200 hover:border-amber-400 hover:text-amber-600 text-xs font-bold text-navy-900 shadow-sm transition-colors"
+                    >
+                      {b.name}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
         </div>
       </section>
 

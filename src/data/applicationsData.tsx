@@ -3,11 +3,11 @@ import { ShieldAlert, Cpu, PenTool, Wrench, PackagePlus, HardHat, Cog, AlertTria
 
 export const APPLICATION_DATA: Record<string, any> = {
   'long-haul-semi-trucks': {
-    metaTitle: 'Brake Chambers for Long-Haul Semi Trucks - Class 8 OEM Replacement | BRC',
-    metaDesc: 'Heavy-duty brake chambers for Class 8 semi trucks. Tested for thermal cycling and highway vibration. Direct replacement for Freightliner, Kenworth, Peterbilt & more.',
+    metaTitle: 'Semi Truck Brake Chambers (Class 8 OEM Replacements) | BRC',
+    metaDesc: 'Heavy-duty semi truck brake chambers (Type 30/30, 3030, long-stroke & service) for Class 8 tractors. Direct fit for Freightliner, Kenworth & Peterbilt.',
     title: 'Brake Chambers for Long-Haul Semi Trucks',
     desc: 'BRC manufactures heavy-duty brake chambers engineered for Class 8 semi trucks operating at sustained highway speeds. Every chamber is tested for thermal cycling, vibration endurance, and direct fitment to all major Class 8 platforms, including Freightliner, Kenworth, Peterbilt, Volvo, and International.',
-    keywords: ['commercial linehaul air brakes', 'linehaul truck brake chambers', 'class 8 truck brakes', 'highway truck air brakes', 'long haul fleet brakes'],
+    keywords: ['semi truck brake chamber', 'semi brake chamber', 'brake chamber on semi truck', 'brake chamber semi truck', 'class 8 truck brakes', 'linehaul truck brake chambers', '3030 brake chamber'],
     faqs: [
       { q: 'Will these brake chambers fit a mixed fleet of Freightliner and Peterbilt trucks?', a: 'Yes. BRC brake chambers use standard Class 8 stud spacing and push-rod lengths that fit Freightliner, Kenworth, Peterbilt, Volvo, Mack, and International trucks. Check our OEM cross-reference tool for a direct part-number match.' },
       { q: 'How do you ensure these won\'t fail on long mountain descents?', a: 'Every BRC power spring is epoxy-coated to prevent pitting, and every diaphragm is molded from high-temperature neoprene rated for continuous highway braking. All chambers are up to 1M cycle lab-tested before shipment.' },
@@ -49,11 +49,11 @@ export const APPLICATION_DATA: Record<string, any> = {
     }
   },
   'heavy-duty-trailer': {
-    metaTitle: 'Brake Chambers for Heavy-Duty Trailer Axles - OEM Replacement | BRC',
-    metaDesc: 'Heavy-duty trailer brake chambers built for 80K lb payloads and road salt corrosion resistance. Drop-in replacement for Great Dane, Utility, and Hyundai Translead.',
+    metaTitle: 'Trailer Brake Chambers for Heavy-Duty Semi-Trailers | BRC',
+    metaDesc: 'Corrosion-resistant trailer brake chambers with 8-gauge steel housings and long-stroke 30/30 options for commercial semi-trailers. Direct OEM replacements.',
     title: 'Brake Chambers for Heavy-Duty Trailer Axles',
     desc: 'BRC manufactures trailer brake chambers engineered to withstand the payload stress and road-salt corrosion of over-the-road freight duty. Every chamber is a direct fit for Great Dane, Utility, Wabash, and Hyundai Translead trailer axles.',
-    keywords: ['heavy duty freight brakes', 'commercial freight air brakes', 'class 8 freight brake chambers', 'heavy duty truck air brakes'],
+    keywords: ['trailer brake chamber', 'semi trailer brake chamber', '3030 trailer brake chamber', 'heavy duty freight brakes', 'commercial freight air brakes', 'heavy duty truck air brakes'],
     faqs: [
       { q: 'Are these compatible with my existing Great Dane and Utility trailers?', a: 'Yes. BRC brake chambers use the standard trailer axle stud spacing and push-rod lengths compatible with Great Dane, Utility, Wabash, and Hyundai Translead trailers. Use our OEM cross-reference tool for exact part-number matches.' },
       { q: 'How do you prevent the housing from cracking under heavy payload braking?', a: 'Our trailer chambers use 8-gauge steel housings, thicker than the standard 9-gauge and 11-gauge housings used by many aftermarket suppliers. This eliminates the housing flex that cracks mounting studs under full payload braking.' },
@@ -94,7 +94,7 @@ export const APPLICATION_DATA: Record<string, any> = {
     }
   },
   'medium-duty-trucks': {
-    metaTitle: 'Brake Chambers for Medium-Duty Box Trucks - Stop & Go Duty | BRC',
+    metaTitle: 'Medium-Duty Box Truck Brake Chambers (OEM Fit) | BRC',
     metaDesc: 'High-cycle brake chambers designed for urban delivery routes. Drop-in replacement for Isuzu NPR, Hino 195, and Freightliner M2 medium-duty trucks.',
     title: 'Brake Chambers for Medium-Duty Box Trucks',
     desc: 'BRC manufactures high-cycle brake chambers engineered for the stop-and-go demands of urban delivery fleets. Every chamber is a direct fit for Isuzu NPR, Hino 195, Freightliner M2, and other medium-duty box truck platforms.',
@@ -139,7 +139,7 @@ export const APPLICATION_DATA: Record<string, any> = {
     }
   },
   'garbage-refuse': {
-    metaTitle: 'Brake Chambers for Garbage & Refuse Trucks - Severe-Duty OEM Replacement | BRC',
+    metaTitle: 'Garbage & Refuse Truck Brake Chambers (Sealed) | BRC',
     metaDesc: 'Landfill-rated sealed brake chambers for refuse fleets. Direct fit for Mack, Autocar, Peterbilt & Freightliner refuse trucks. Factory-direct pricing.',
     title: 'Brake Chambers for Garbage & Refuse Trucks',
     desc: 'BRC manufactures severe-duty brake chambers engineered for the corrosive, high-heat environment of waste collection. Every chamber is a direct fit for Mack, Autocar, Peterbilt, Freightliner, and other refuse fleet platforms, including Heil, McNeilus, and Labrie body installations.',
@@ -185,7 +185,7 @@ export const APPLICATION_DATA: Record<string, any> = {
     }
   },
   'mining-construction': {
-    metaTitle: 'Brake Chambers for Mining & Construction Equipment - Off-Highway OEM Replacement | BRC',
+    metaTitle: 'Mining & Construction Equipment Brake Chambers | BRC',
     metaDesc: 'Heavy-duty brake chambers for mining trucks and construction equipment. Direct fit for Caterpillar, Komatsu, Volvo CE & Hitachi. Factory-direct pricing.',
     title: 'Brake Chambers for Mining & Construction Equipment',
     desc: 'BRC manufactures heavy-duty brake chambers engineered for the abrasive dust, mud, and impact stress of off-highway mining and construction sites. Every chamber is a direct fit for Caterpillar, Komatsu, Volvo CE, Hitachi, and other major heavy equipment platforms.',
@@ -231,8 +231,8 @@ export const APPLICATION_DATA: Record<string, any> = {
     }
   },
   'ag-trailers': {
-    metaTitle: 'Brake Chambers for Agricultural Trailers - Corrosion-Resistant OEM Replacement | BRC',
-    metaDesc: 'Corrosion-resistant brake chambers for grain hoppers, livestock trailers & farm equipment. Direct fit for Kinze, Brent, J&M & Unverferth. Factory-direct pricing.',
+    metaTitle: 'Agricultural Trailer Brake Chambers (Sealed OEM) | BRC',
+    metaDesc: 'Corrosion-resistant brake chambers for grain hoppers, livestock trailers & farm equipment. Direct fit for Kinze, Brent, J&M & Unverferth.',
     title: 'Brake Chambers for Agricultural Trailers',
     desc: 'BRC manufactures corrosion-resistant brake chambers engineered for the mud, fertilizer, and seasonal load extremes of agricultural duty. Every chamber is a direct fit for grain hoppers, livestock trailers, and heavy-duty field equipment from Kinze, Brent, J&M, and Unverferth.',
     keywords: ['agricultural trailer brakes', 'farm equipment air brakes', 'grain hopper brake chambers', 'livestock trailer brakes', 'corrosion resistant brake chambers'],
@@ -277,7 +277,7 @@ export const APPLICATION_DATA: Record<string, any> = {
     }
   },
   'transit-buses': {
-    metaTitle: 'Brake Chambers for City Bus & Transit Coach - OEM Replacement | BRC',
+    metaTitle: 'City Bus & Transit Coach Brake Chambers (OEM) | BRC',
     metaDesc: 'Smooth, high-cycle brake chambers for city transit buses. Direct fit for New Flyer, Gillig, Nova Bus & BYD. Factory-direct pricing.',
     title: 'Brake Chambers for City Bus & Transit Coach',
     desc: 'BRC manufactures high-cycle brake chambers engineered for the smooth, quiet braking demands of urban transit. Every chamber is a direct fit for New Flyer, Gillig, Nova Bus, BYD, and other major transit bus platforms.',
@@ -369,7 +369,7 @@ export const APPLICATION_DATA: Record<string, any> = {
     }
   },
   'shuttle-vans': {
-    metaTitle: 'Brake Chambers for Commercial Cutaway Vans - OEM Replacement | BRC',
+    metaTitle: 'Cutaway Van & Shuttle Bus Brake Chambers (OEM) | BRC',
     metaDesc: 'Compact brake chambers for Ford E-450, Chevy Express 4500 & commercial cutaway vans. Engineered for tight chassis clearances. Factory-direct pricing.',
     title: 'Brake Chambers for Commercial Cutaway Vans',
     desc: 'BRC manufactures compact, high-response brake chambers engineered for the tight chassis clearances of commercial cutaway vans and shuttle buses. Every chamber is a direct fit for Ford E-450, Chevrolet Express 4500, and similar commercial van chassis.',
@@ -415,8 +415,8 @@ export const APPLICATION_DATA: Record<string, any> = {
     }
   },
   'europe': {
-    metaTitle: 'Brake Chambers for European Fleets & HGVs — ECE R13 Compliant | BRC',
-    metaDesc: 'ECE R13 compliant brake chambers and Air Disc Brake (ADB) actuators for European HGVs, trailers, and coaches. Direct replacement for Knorr-Bremse, Wabco, and Haldex.',
+    metaTitle: 'European HGV Brake Chambers (ECE R13 Compliant) | BRC',
+    metaDesc: 'ECE R13 compliant brake chambers and ADB actuators for European HGVs, trailers & coaches. Direct replacement for Knorr-Bremse, Wabco & Haldex.',
     title: 'Brake Chambers for European Fleets & HGVs',
     desc: 'BRC manufactures ECE R13 compliant brake chambers and Air Disc Brake (ADB) actuators engineered for European heavy goods vehicles (HGVs), articulated trucks, and transit coach fleets. Tested for cold alpine winter conditions, high-speed motorway braking, and direct fitment to Scania, Volvo, DAF, Mercedes-Benz Actros, MAN, and Renault Trucks.',
     keywords: ['european truck brake chambers', 'ece r13 brake actuators', 'hgv air disc brake actuators', 'knorr bremse replacement chambers', 'scania daf volvo truck air brakes'],
@@ -460,7 +460,7 @@ export const APPLICATION_DATA: Record<string, any> = {
     }
   },
   'north-america': {
-    metaTitle: 'Brake Chambers for North American Fleets — FMVSS-121 Compliant | BRC',
+    metaTitle: 'North American Brake Chambers (FMVSS-121 OEM) | BRC',
     metaDesc: 'FMVSS-121 compliant Type 30/30 spring brakes and service chambers for Class 7–8 semi trucks, trailers, and transit buses across the US, Canada, and Mexico.',
     title: 'Brake Chambers for North American Commercial Fleets',
     desc: 'BRC manufactures FMVSS-121 compliant air brake chambers engineered for North American Class 7 and Class 8 commercial vehicles. Designed for interstate linehaul, severe-duty vocational trucking, and cross-border freight routes across the United States, Canada, and Mexico, with drop-in compatibility for Freightliner, Kenworth, Peterbilt, Mack, Volvo, and major trailer OEMs.',
@@ -504,8 +504,8 @@ export const APPLICATION_DATA: Record<string, any> = {
     }
   },
   'australia': {
-    metaTitle: 'Brake Chambers for Australian Road Trains & B-Doubles — ADR Compliant | BRC',
-    metaDesc: 'Heavy-duty ADR-compliant brake chambers engineered for Australian outback road trains, B-doubles, and prime movers. Extreme heat, red-dust, and corrugated road resistance.',
+    metaTitle: 'Australian Road Train Brake Chambers (ADR Fit) | BRC',
+    metaDesc: 'Heavy-duty ADR-compliant brake chambers built for Australian road trains, B-doubles & prime movers with extreme heat and dust protection.',
     title: 'Brake Chambers for Australian Road Trains & B-Doubles',
     desc: 'BRC manufactures heavy-duty brake chambers engineered to comply with Australian Design Rules (ADR 38/05 and ADR 35/06). Purpose-built for multi-trailer road trains, B-doubles, livestock haulers, and mining prime movers operating across severe outback corrugated roads and high ambient temperatures.',
     keywords: ['australian road train brake chambers', 'b-double air brake chambers', 'adr 38 05 brake chambers', 'australian truck air brakes', 'kenworth australia brake chambers'],

@@ -1,9 +1,10 @@
 import React from 'react';
 import Link from 'next/link';
-import Script from 'next/script';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getProducts } from '@/sanity/queries';
+import { buildPageMetadata } from '@/lib/seo';
+import { doesOemBrandMatchSlug } from '@/lib/oemBrandMatching';
 import ProductListCard from '@/features/products/components/ProductListCard';
 import PageHeader from '@/components/layout/PageHeader';
 import CrossReferenceMarquee from '@/components/ui/CrossReferenceMarquee';
@@ -31,50 +32,121 @@ export async function generateStaticParams() {
   return params;
 }
 
+function normalizeSlugToken(val: string): string {
+  return val.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+function getCategoryPath(category: string): string {
+  if (category === 'Spring Brake') return 'spring-brake-chambers';
+  if (category === 'Service Brake') return 'service-brake-chambers';
+  if (category === 'Air Disc Actuator') return 'air-disc-brake-actuators';
+  if (category === 'Parts & Kits') return 'parts-and-kits';
+  return 'products';
+}
+
+function findOemMatch(chambers: any[], brandSlug: string, partSlug: string) {
+  const cleanReqPart = partSlug.replace(/[^a-z0-9]/gi, '').toLowerCase();
+
+  for (const chamber of chambers) {
+    const match = chamber.oemPartNumbers?.find((oem: any) => {
+      const oPartSlug = normalizeSlugToken(oem.partNumber);
+      const cleanDbPart = oem.partNumber.replace(/[^a-z0-9]/gi, '').toLowerCase();
+      return doesOemBrandMatchSlug(oem.brand, brandSlug) && (oPartSlug === partSlug || cleanDbPart === cleanReqPart);
+    });
+    if (match) return { matchedChamber: chamber, oemOriginalBrand: match.brand, oemOriginalPart: match.partNumber };
+  }
+
+  for (const chamber of chambers) {
+    const match = chamber.oemPartNumbers?.find((oem: any) => {
+      const oPartSlug = normalizeSlugToken(oem.partNumber);
+      const cleanDbPart = oem.partNumber.replace(/[^a-z0-9]/gi, '').toLowerCase();
+      return oPartSlug === partSlug || cleanDbPart === cleanReqPart;
+    });
+    if (match) return { matchedChamber: chamber, oemOriginalBrand: match.brand, oemOriginalPart: match.partNumber };
+  }
+
+  for (const chamber of chambers) {
+    const tagMatch = chamber.hiddenSearchTags?.find(
+      (tag: string) => tag.replace(/[^a-z0-9]/gi, '').toLowerCase() === cleanReqPart
+    );
+    if (tagMatch) {
+      return {
+        matchedChamber: chamber,
+        oemOriginalBrand: chamber.crossReferenceBrands?.[0] || 'OEM Interchange',
+        oemOriginalPart: tagMatch,
+      };
+    }
+  }
+
+  return null;
+}
+
+function buildCompactOemTitle(brand: string, part: string, isGeneric: boolean): string {
+  const shortBrand = brand
+    .replace(/Mitsubishi Fuso/i, 'Fuso')
+    .replace(/Mercedes-Benz/i, 'Mercedes')
+    .replace(/Hino\s*\/\s*Isuzu/i, 'Hino/Isuzu')
+    .replace(/ZF\s*\/\s*WABCO/i, 'WABCO')
+    .trim();
+
+  const candidates = isGeneric
+    ? [
+        `OEM ${part} Brake Chamber Replacement | BRC`,
+        `OEM ${part} Brake Chamber Equivalent | BRC`,
+        `OEM #${part} Brake Chamber | BRC`,
+        `OEM ${part} Equivalent | BRC`,
+      ]
+    : [
+        `${brand} ${part} Brake Chamber Replacement | BRC`,
+        `${shortBrand} ${part} Brake Chamber Replacement | BRC`,
+        `${shortBrand} ${part} Brake Chamber | BRC`,
+        `${shortBrand} ${part} Replacement | BRC`,
+        `${shortBrand} ${part} | BRC`,
+      ];
+
+  return candidates.find((t) => t.length <= 60) || candidates[candidates.length - 1];
+}
+
 export async function generateMetadata(
   props: { params: Promise<{ brandSlug: string, partNumber: string }> }
 ): Promise<Metadata> {
   const BRAKE_CHAMBERS = await getProducts();
   const params = await props.params;
-  const isGeneric = 
-    params.brandSlug.includes('generic') || 
-    params.brandSlug.includes('unbranded') || 
-    params.brandSlug.includes('oem-interchange');
+  const resolved = findOemMatch(BRAKE_CHAMBERS, params.brandSlug, params.partNumber);
 
-  const normalizedBrand = isGeneric ? 'OEM' : params.brandSlug.toUpperCase();
-  const partNumber = params.partNumber.toUpperCase();
+  const isGeneric =
+    params.brandSlug.includes('generic') ||
+    params.brandSlug.includes('unbranded') ||
+    params.brandSlug.includes('oem-interchange') ||
+    Boolean(resolved?.oemOriginalBrand?.toLowerCase().includes('oem interchange'));
 
-  const title = isGeneric
-    ? `OEM Part # ${partNumber} Brake Chamber Equivalent | BRC Direct Replacement`
-    : `${normalizedBrand} ${partNumber} Brake Chamber Equivalent | BRC Aftermarket`;
+  const displayBrand = resolved?.oemOriginalBrand || (isGeneric ? 'OEM' : params.brandSlug.replace(/-/g, ' ').toUpperCase());
+  const displayPart = resolved?.oemOriginalPart || params.partNumber.toUpperCase();
+  const strippedPart = displayPart.replace(/[^a-z0-9]/gi, '').toUpperCase();
+  const altPartText = strippedPart && strippedPart !== displayPart.toUpperCase() ? ` (${strippedPart})` : '';
 
+  const title = buildCompactOemTitle(displayBrand, displayPart, isGeneric);
   const description = isGeneric
-    ? `Direct 1:1 aftermarket replacement for OEM brake chamber part # ${partNumber}. Verified fit, form, and function for heavy-duty commercial vehicle air brake systems.`
-    : `Direct 1:1 replacement for ${normalizedBrand} ${partNumber} air brake chamber. Verified fit, form, and function for commercial vehicle air brakes.`;
+    ? `Direct 1:1 aftermarket brake chamber replacement for OEM part # ${displayPart}${altPartText}. Verified fit, form, and function.`
+    : `Direct 1:1 aftermarket replacement for ${displayBrand} ${displayPart}${altPartText} brake chamber. Verified OEM fitment & factory pricing.`;
 
-  return {
+  const canonicalBrandSlug = params.brandSlug === 'generic-unbranded' ? 'oem-interchange' : params.brandSlug;
+
+  return buildPageMetadata({
     title,
     description,
-    keywords: [`${partNumber} brake chamber`, `${partNumber} replacement`, `${partNumber} cross reference`, 'OEM Interchange', 'Direct Replacement', 'Aftermarket Brake Chamber'],
-    alternates: {
-      canonical: `https://www.brakechambers.com/oem-cross-reference/${params.brandSlug}/${params.partNumber}`,
-    },
-    openGraph: {
-      title,
-      description,
-      url: `https://www.brakechambers.com/oem-cross-reference/${params.brandSlug}/${params.partNumber}`,
-      siteName: 'BRC Brake Chambers',
-      images: [
-        {
-          url: 'https://www.brakechambers.com/images/logo-brc.png',
-          width: 800,
-          height: 800,
-          alt: `Part ${partNumber} Replacement Brake Chamber`,
-        },
-      ],
-      type: 'website',
-    },
-  };
+    path: `/oem-cross-reference/${canonicalBrandSlug}/${params.partNumber}`,
+    keywords: Array.from(new Set([
+      `${displayPart} brake chamber`,
+      `${displayPart} replacement`,
+      ...(strippedPart ? [`${strippedPart} brake chamber`, `${strippedPart} replacement`] : []),
+      `${displayBrand} ${displayPart}`,
+      'OEM Interchange',
+      'Aftermarket Brake Chamber',
+    ])),
+    image: resolved?.matchedChamber?.galleryUrls?.[0] || resolved?.matchedChamber?.imageUrl || '/images/pageheaders/brc_crossreference.jpg',
+    imageAlt: `Part ${displayPart} Replacement Brake Chamber`,
+  });
 }
 
 export default async function OEMPartNumberPage(
@@ -82,79 +154,13 @@ export default async function OEMPartNumberPage(
 ) {
   const BRAKE_CHAMBERS = await getProducts();
   const params = await props.params;
-  
-  // Find the matching BRC chamber based on brandSlug and partNumber (with fuzzy punctuation tolerance)
-  let matchedChamber = null;
-  let oemOriginalBrand = '';
-  let oemOriginalPart = '';
+  const resolved = findOemMatch(BRAKE_CHAMBERS, params.brandSlug, params.partNumber);
 
-  const cleanReqPart = params.partNumber.replace(/[^a-z0-9]/gi, '').toLowerCase();
-
-  for (const chamber of BRAKE_CHAMBERS) {
-    if (chamber.oemPartNumbers) {
-      const match = chamber.oemPartNumbers.find(oem => {
-        const oBrandSlug = oem.brand.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        const oPartNum = oem.partNumber.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        const cleanDbPart = oem.partNumber.replace(/[^a-z0-9]/gi, '').toLowerCase();
-
-        const brandMatches = 
-          oBrandSlug === params.brandSlug ||
-          ((params.brandSlug === 'generic-unbranded' || params.brandSlug === 'oem-interchange') && 
-           (oBrandSlug === 'oem-interchange' || oBrandSlug === 'generic-unbranded'));
-
-        const partMatches = oPartNum === params.partNumber || cleanDbPart === cleanReqPart;
-        return brandMatches && partMatches;
-      });
-      
-      if (match) {
-        matchedChamber = chamber;
-        oemOriginalBrand = match.brand;
-        oemOriginalPart = match.partNumber;
-        break;
-      }
-    }
-  }
-
-  // Fallback: match by part number across any brand if not found above
-  if (!matchedChamber) {
-    for (const chamber of BRAKE_CHAMBERS) {
-      if (chamber.oemPartNumbers) {
-        const match = chamber.oemPartNumbers.find(oem => {
-          const oPartNum = oem.partNumber.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-          const cleanDbPart = oem.partNumber.replace(/[^a-z0-9]/gi, '').toLowerCase();
-          return oPartNum === params.partNumber || cleanDbPart === cleanReqPart;
-        });
-        if (match) {
-          matchedChamber = chamber;
-          oemOriginalBrand = match.brand;
-          oemOriginalPart = match.partNumber;
-          break;
-        }
-      }
-    }
-  }
-
-  // Also check hiddenSearchTags if not found in oemPartNumbers
-  if (!matchedChamber) {
-    for (const chamber of BRAKE_CHAMBERS) {
-      if (chamber.hiddenSearchTags && chamber.hiddenSearchTags.length > 0) {
-        const tagMatch = chamber.hiddenSearchTags.find((tag: string) => {
-          const cleanTag = tag.replace(/[^a-z0-9]/gi, '').toLowerCase();
-          return cleanTag === cleanReqPart;
-        });
-        if (tagMatch) {
-          matchedChamber = chamber;
-          oemOriginalBrand = chamber.crossReferenceBrands?.[0] || 'OEM Interchange';
-          oemOriginalPart = tagMatch;
-          break;
-        }
-      }
-    }
-  }
-
-  if (!matchedChamber) {
+  if (!resolved) {
     notFound();
   }
+
+  const { matchedChamber, oemOriginalBrand, oemOriginalPart } = resolved;
 
   const isGeneric = 
     !oemOriginalBrand || 
@@ -164,13 +170,11 @@ export default async function OEMPartNumberPage(
     params.brandSlug === 'generic-unbranded' ||
     params.brandSlug === 'oem-interchange';
 
-  const categoryPath = matchedChamber.category === 'Spring Brake' ? 'spring-brake-chambers' : 
-                       matchedChamber.category === 'Service Brake' ? 'service-brake-chambers' : 'air-disc-brake-actuators';
+  const categoryPath = getCategoryPath(matchedChamber.category);
 
   return (
     <div className="bg-slate-50 min-h-screen pb-16">
-      <Script
-        id={`oem-replacement-schema-${params.brandSlug}-${params.partNumber}`}
+      <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({

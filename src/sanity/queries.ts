@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { groq } from 'next-sanity';
 import { client } from './lib/client';
 import { BrakeChamber, BrakeAccessory, BlogPost } from '@/types';
@@ -108,7 +109,14 @@ function sanitizeChinese<T>(data: T): T {
 import { BRAKE_CHAMBERS } from '@/lib/data';
 import { LOCAL_TO_SANITY_SLUG, SANITY_TO_LOCAL_SLUG, matchProductSlug } from '@/lib/slugMapping';
 
-export async function getProducts(): Promise<BrakeChamber[]> {
+export function getDefaultProductImage(category?: string): string {
+  if (category === 'Spring Brake') return '/productsImage/brc-t3030-mgm-spring-brake-7-v2.jpg';
+  if (category === 'Air Disc Actuator') return '/productsImage/brc-t2424-short-stroke-combo-18.jpg';
+  if (category === 'Parts & Kits') return '/images/products/brc-brake-chamber-replacement-parts-kits.jpg';
+  return '/productsImage/brc-t16-single-brake-1.jpg';
+}
+
+export const getProducts = cache(async (): Promise<BrakeChamber[]> => {
   try {
     const products = await client.fetch(allProductsQuery, {}, { next: { revalidate: 3600 } });
     if (products && Array.isArray(products) && products.length > 0) {
@@ -123,10 +131,12 @@ export async function getProducts(): Promise<BrakeChamber[]> {
           return url;
         });
 
+        const categoryDefault = getDefaultProductImage(p.category);
+
         // If images are uploaded in Sanity Studio, put them first
         const galleryUrls = p.uploadedImages && p.uploadedImages.length > 0
           ? [...p.uploadedImages, ...normalizedGallery]
-          : (normalizedGallery.length > 0 ? normalizedGallery : ['/productsImage/brc-t16-single-brake-1.jpg']);
+          : (normalizedGallery.length > 0 ? normalizedGallery : [categoryDefault]);
 
         const fallbackChamber = BRAKE_CHAMBERS.find(b =>
           b.slug === p.slug ||
@@ -159,7 +169,7 @@ export async function getProducts(): Promise<BrakeChamber[]> {
           hiddenSearchTags: hiddenSearchTags || [],
           crossReferenceBrands: crossReferenceBrands || fallbackChamber?.crossReferenceBrands || [],
           galleryUrls,
-          imageUrl: galleryUrls[0] || '/productsImage/brc-t16-single-brake-1.jpg',
+          imageUrl: galleryUrls[0] || categoryDefault,
         };
       });
     }
@@ -170,7 +180,7 @@ export async function getProducts(): Promise<BrakeChamber[]> {
     ...b,
     aliases: Array.from(new Set([b.slug, LOCAL_TO_SANITY_SLUG[b.slug]].filter(Boolean) as string[]))
   }));
-}
+});
 
 export function resolveBlogCategory(category?: string, slug?: string): string {
   // Direct post-level assignment requested
@@ -191,7 +201,7 @@ export function resolveBlogCategory(category?: string, slug?: string): string {
   return category || 'Technical Guides';
 }
 
-export async function getBlogPosts(): Promise<BlogPost[]> {
+export const getBlogPosts = cache(async (): Promise<BlogPost[]> => {
   try {
     const sanityPosts = await client.fetch(allBlogPostsQuery, {}, { next: { revalidate: 3600 } });
     if (sanityPosts && sanityPosts.length > 0) {
@@ -232,9 +242,9 @@ export async function getBlogPosts(): Promise<BlogPost[]> {
     metaDescription: p.metaDescription,
     tags: p.tags || [],
   }));
-}
+});
 
-export async function getBlogPostBySlug(slug: string, canonicalSlug?: string): Promise<BlogPost | null> {
+export const getBlogPostBySlug = cache(async (slug: string, canonicalSlug?: string): Promise<BlogPost | null> => {
   const cSlug = canonicalSlug || slug;
   try {
     const post = await client.fetch(singleBlogPostQuery, { slug, canonicalSlug: cSlug }, { next: { revalidate: 3600 } });
@@ -278,11 +288,11 @@ export async function getBlogPostBySlug(slug: string, canonicalSlug?: string): P
     metaDescription: local.metaDescription,
     tags: local.tags || [],
   };
-}
+});
 
-export async function getPages() {
+export const getPages = cache(async () => {
   return await client.fetch(allPagesQuery, {}, { next: { revalidate: 3600 } });
-}
+});
 
 export interface PageSeoResult {
   title?: string;
@@ -291,7 +301,7 @@ export interface PageSeoResult {
   canonical?: string;
 }
 
-export async function getPageSeo(path: string): Promise<PageSeoResult | null> {
+export const getPageSeo = cache(async (path: string): Promise<PageSeoResult | null> => {
   try {
     const normalizedPath = path.startsWith('/') ? path : `/${path}`;
     const altPath = normalizedPath.endsWith('/') && normalizedPath.length > 1
@@ -325,5 +335,5 @@ export async function getPageSeo(path: string): Promise<PageSeoResult | null> {
     console.error(`Failed to fetch SEO for path ${path}:`, err);
     return null;
   }
-}
+});
 

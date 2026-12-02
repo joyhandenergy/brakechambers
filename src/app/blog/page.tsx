@@ -1,36 +1,82 @@
-import { Metadata } from 'next';
-import { Suspense } from 'react';
+import type { Metadata } from 'next';
 import BlogClient from '@/features/blog/components/BlogClient';
+import SsrPagination from '@/components/Pagination/SsrPagination';
 import { getBlogPosts, getPageSeo } from '@/sanity/queries';
+import { buildPageMetadata } from '@/lib/seo';
+import { filterBlogPostsBySearchParams } from '@/lib/listingFilters';
+import { BLOG_PAGE_SIZE, getSingleParam, paginateItems, parsePageParam, type RawSearchParams } from '@/lib/pagination';
 
-export const revalidate = 3600;
+export const revalidate = 60;
 
-export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getPageSeo('/blog');
+export async function generateMetadata(props: {
+  searchParams?: Promise<RawSearchParams>;
+}): Promise<Metadata> {
+  const searchParams = props.searchParams ? await props.searchParams : undefined;
+  const [seo, blogPosts] = await Promise.all([getPageSeo('/blog'), getBlogPosts()]);
+  const { filteredPosts } = filterBlogPostsBySearchParams(blogPosts, searchParams);
+  const { currentPage } = paginateItems(filteredPosts, parsePageParam(searchParams), BLOG_PAGE_SIZE);
+
   const title = seo?.title || 'Brake Chamber Blog: Technical Guides, How-To & Industry Insights | BRC';
-  const description = seo?.description || 'Technical bulletins, installation guides, cross-reference updates, and regulatory compliance insights from BRC Brake Chambers.';
+  const description =
+    seo?.description ||
+    'Technical bulletins, installation guides, cross-reference updates, and regulatory compliance insights from BRC Brake Chambers.';
 
-  return {
+  return buildPageMetadata({
     title,
     description,
+    path: '/blog',
     keywords: seo?.keywords,
-    alternates: {
-      canonical: 'https://www.brakechambers.com/blog',
-    },
-    openGraph: {
-      title,
-      description,
-      url: 'https://www.brakechambers.com/blog',
-      type: 'website',
-    },
-  };
+    image: '/images/pageheaders/brc_blog.jpg',
+    page: currentPage,
+    queryParams: searchParams,
+  });
 }
 
-export default async function BlogPage() {
+export default async function BlogPage(props: {
+  searchParams?: Promise<RawSearchParams>;
+}) {
+  const searchParams = props.searchParams ? await props.searchParams : undefined;
   const blogPosts = await getBlogPosts();
+
+  const postCounts: Record<string, number> = {
+    All: blogPosts.length,
+    'Technical Guides': 0,
+    'How-To & Repair': 0,
+    'Buying & Sourcing': 0,
+    'Fleet Management': 0,
+    'Industry & Compliance': 0,
+  };
+  blogPosts.forEach((post) => {
+    if (postCounts[post.category] !== undefined) {
+      postCounts[post.category]++;
+    }
+  });
+
+  const { activeCategory, filteredPosts } = filterBlogPostsBySearchParams(blogPosts, searchParams);
+  const paginated = paginateItems(filteredPosts, parsePageParam(searchParams), BLOG_PAGE_SIZE);
+  const activeQuery = getSingleParam(searchParams?.q) || '';
+
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-50 flex items-center justify-center"><div className="w-8 h-8 rounded-full border-2 border-navy-900 border-t-amber-500 animate-spin" /></div>}>
-      <BlogClient blogPosts={blogPosts} />
-    </Suspense>
+    <BlogClient
+      blogPosts={paginated.items}
+      totalItems={paginated.totalItems}
+      currentPage={paginated.currentPage}
+      pageSize={paginated.pageSize}
+      startIndex={paginated.startIndex}
+      activeCategory={activeCategory}
+      activeQuery={activeQuery}
+      postCounts={postCounts}
+      queryParams={searchParams}
+      pagination={
+        <SsrPagination
+          currentPage={paginated.currentPage}
+          totalItems={paginated.totalItems}
+          pageSize={paginated.pageSize}
+          basePath="/blog"
+          queryParams={searchParams}
+          itemLabel="articles"
+        />
+      }
+    />
   );
 }

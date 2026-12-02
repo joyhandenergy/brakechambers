@@ -1,6 +1,5 @@
 import React from 'react';
 import Link from 'next/link';
-import Script from 'next/script';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { ShieldCheck, Ruler, FileText, Boxes, ArrowRight, AlertTriangle, CheckCircle2, Settings, Wrench, ChevronRight, FileCog, ShieldAlert, AlertOctagon, Info } from 'lucide-react';
@@ -12,6 +11,7 @@ import SectionHeader from '@/components/ui/SectionHeader';
 
 import { client } from '@/sanity/lib/client';
 import { TECHNICAL_RESOURCES_DATA, SEO_DATA } from '@/lib/technicalResourcesData';
+import { buildPageMetadata } from '@/lib/seo';
 
 const RESOURCE_PRODUCT_CTA: Record<
   string,
@@ -78,29 +78,15 @@ export async function generateMetadata(props: { params: Promise<{ resourceSlug: 
   const description = data?.seo?.metaDescription || seo?.metaDescription || data?.description || fallbackData?.description;
   const keywords = data?.seo?.keywords || (seo?.keywords ? seo.keywords.split(', ') : undefined);
 
-  return {
+  return buildPageMetadata({
     title,
     description,
+    path: `/technical-resources/${resourceSlug}`,
     keywords,
-    alternates: {
-      canonical: `https://www.brakechambers.com/technical-resources/${resourceSlug}`,
-    },
-    openGraph: {
-      title,
-      description,
-      url: `https://www.brakechambers.com/technical-resources/${resourceSlug}`,
-      siteName: 'BRC Brake Chambers',
-      images: [
-        {
-          url: 'https://www.brakechambers.com/images/brc_brakechamber_aftermarket.jpg',
-          width: 1200,
-          height: 630,
-          alt: title,
-        },
-      ],
-      type: 'article',
-    },
-  };
+    image: '/images/pageheaders/brc_technicalspec.jpg',
+    imageAlt: title,
+    type: 'article',
+  });
 }
 
 export async function generateStaticParams() {
@@ -207,8 +193,7 @@ export default async function TechnicalResourcePage(props: { params: Promise<{ r
 
   return (
     <>
-      <Script
-        id={`tech-resource-${resourceSlug}-jsonld`}
+      <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />

@@ -1,11 +1,11 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import Script from 'next/script';
 import BreadcrumbSchema from '@/components/layout/BreadcrumbSchema';
 import OEMCrossReferenceClient from '@/features/oem/components/OEMCrossReferenceClient';
 
 
 import { getPageSeo, getProducts } from '@/sanity/queries';
+import { buildPageMetadata } from '@/lib/seo';
 
 export const revalidate = 60;
 
@@ -14,20 +14,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = seo?.title || 'OEM Brake Chamber Cross-Reference — Find Direct Replacements | BRC';
   const description = seo?.description || 'Search Bendix, Haldex, Meritor, Knorr-Bremse, WABCO, SORL, TSE & MGM part numbers and find the exact BRC brake chamber equivalent. Verified fit, form & function.';
 
-  return {
+  return buildPageMetadata({
     title,
     description,
+    path: '/oem-cross-reference',
     keywords: seo?.keywords || ['Brake Chamber Cross Reference', 'Bendix Interchange', 'Haldex Replacement', 'Meritor Cross Reference', 'Wabco Air Brakes', 'MGM Brakes'],
-    alternates: {
-      canonical: 'https://www.brakechambers.com/oem-cross-reference',
-    },
-    openGraph: {
-      title,
-      description,
-      url: 'https://www.brakechambers.com/oem-cross-reference',
-      type: 'website',
-    },
-  };
+    image: '/images/pageheaders/brc_crossreference.jpg',
+  });
 }
 
 export default async function OEMCrossReference() {
@@ -39,7 +32,7 @@ export default async function OEMCrossReference() {
 
 
       {/* JSON-LD Schema */}
-      <Script id="cross-reference-schema" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(
         {
           "@context": "https://schema.org",
           "@type": "SoftwareApplication",

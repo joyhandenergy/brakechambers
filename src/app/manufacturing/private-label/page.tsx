@@ -2,11 +2,27 @@ import React from 'react';
 import type { Metadata } from 'next';
 import BreadcrumbSchema from '@/components/layout/BreadcrumbSchema';
 import PrivateLabelClient from '@/features/manufacturing/components/PrivateLabelClient';
+import { getPageSeo } from '@/sanity/queries';
+import { buildPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Private Label & White Label Brake Chambers: Build Your Brand | BRC',
-  description: 'Launch your own private label or white label brake chamber brand. Custom paint, laser engraving, branded packaging. Full factory-direct margins.',
-};
+export const revalidate = 3600;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getPageSeo('/manufacturing/private-label');
+  const title = seo?.title || 'Private Label Brake Chambers & OEM Branding | BRC';
+  const description = seo?.description || 'Launch private label brake chambers with custom branding, packaging and OEM support for distributors and commercial vehicle parts businesses.';
+  const keywords = seo?.keywords?.length
+    ? seo.keywords
+    : ['Private Label Brake Chambers', 'White Label Air Brake Actuators', 'Custom Branded Truck Parts'];
+
+  return buildPageMetadata({
+    title,
+    description,
+    path: '/manufacturing/private-label',
+    keywords,
+    image: '/images/manufacturing/brc_brakechamber_ip_protection.jpg',
+  });
+}
 
 export default function PrivateLabelPage() {
   return (

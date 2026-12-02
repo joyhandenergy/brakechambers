@@ -82,7 +82,7 @@ export default function ApplicationsClient() {
       links: [
         { id: '/applications/mining-construction', title: 'Mining & Construction Equipment' },
         { id: '/applications/ag-trailers', title: 'Agricultural Trailers & Harvesters' },
-        { id: '/applications/oil-field', title: 'Oil Field & Fracking Rigs' },
+        { id: '/applications/garbage-refuse', title: 'Garbage & Refuse Trucks' },
       ],
       cta: 'View Severe-Duty Brake Chambers',
       ctaLink: '/products'

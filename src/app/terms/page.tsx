@@ -4,6 +4,7 @@ import Card from '@/components/ui/Card';
 
 import { Metadata } from 'next';
 import { getPageSeo } from '@/sanity/queries';
+import { buildPageMetadata } from '@/lib/seo';
 
 export const revalidate = 60;
 
@@ -12,20 +13,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = seo?.title || 'Terms of Service | BRC Brake Chambers';
   const description = seo?.description || 'Terms and conditions for wholesale BRC Brake Chambers orders.';
 
-  return {
+  return buildPageMetadata({
     title,
     description,
+    path: '/terms',
     keywords: seo?.keywords,
-    alternates: {
-      canonical: 'https://www.brakechambers.com/terms',
-    },
-    openGraph: {
-      title,
-      description,
-      url: 'https://www.brakechambers.com/terms',
-      type: 'website',
-    },
-  };
+    image: '/images/brc_brakechamber_aftermarket.jpg',
+  });
 }
 
 import PageHeader from '@/components/layout/PageHeader';

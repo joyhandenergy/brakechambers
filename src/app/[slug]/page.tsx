@@ -2,6 +2,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getProducts } from '@/sanity/queries';
 import { findProductBySlug } from '@/lib/slugMapping';
+import { buildPageMetadata } from '@/lib/seo';
 
 export const dynamicParams = true;
 
@@ -28,22 +29,14 @@ export async function generateMetadata(
     const categoryPath = getCategoryPath(product.category);
     const title = product.seo?.metaTitle || `${product.name} | BRC Brake Chambers`;
     const description = product.seo?.metaDescription || `Wholesale ${product.name}. Direct OEM replacement for commercial trucks & trailers. Factory-direct pricing and fast worldwide shipping.`;
-    const canonical = `https://www.brakechambers.com/${categoryPath}/${product.slug}`;
 
-    return {
+    return buildPageMetadata({
       title,
       description,
-      alternates: {
-        canonical,
-      },
-      openGraph: {
-        title,
-        description,
-        url: canonical,
-        siteName: 'BRC Brake Chambers',
-        type: 'website',
-      },
-    };
+      path: `/${categoryPath}/${product.slug}`,
+      keywords: product.seo?.keywords,
+      image: product.galleryUrls?.[0] || product.imageUrl,
+    });
   }
 
   return { title: 'Product Not Found | BRC Brake Chambers' };

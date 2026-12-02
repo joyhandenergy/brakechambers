@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { BrakeChamber } from '@/types';
+import { getMatchingOemPartsForBrand } from '@/lib/oemBrandMatching';
 import { ShieldCheck, ChevronRight, CheckCircle2, ArrowRightLeft } from 'lucide-react';
 import Card from '@/components/ui/Card';
 
@@ -14,11 +15,13 @@ export default function OEMCrossReferenceCard({
   categoryPath: string,
   brandSlug: string
 }) {
-  // Find the exact OEM matches for the searched brand
-  const matchedOEMs = product.oemPartNumbers?.filter(oem => oem.brand.toLowerCase().replace(/[^a-z0-9]+/g, '-') === brandSlug) || [];
+  // Find the exact OEM matches for the requested brand (supporting aliases like zf-wabco -> Wabco)
+  const matchedOEMs = getMatchingOemPartsForBrand(product, brandSlug);
 
-  // Determine brand display name based on slug, or default to slug capitalized
-  const brandName = matchedOEMs.length > 0 ? matchedOEMs[0].brand : brandSlug.charAt(0).toUpperCase() + brandSlug.slice(1);
+  // Determine brand display name based on matched OEM entry or cleaned slug
+  const brandName = matchedOEMs.length > 0
+    ? matchedOEMs[0].brand
+    : brandSlug.replace(/-/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
 
   return (
     <Link href={`/${categoryPath}/${product.slug}`} className="flex flex-col rounded-2xl bg-white border border-slate-200 overflow-hidden hover:shadow-lg hover:border-amber-400 transition-all duration-300 group h-full">

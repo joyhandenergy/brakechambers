@@ -3,6 +3,7 @@ import { getProducts, getBlogPosts } from '@/sanity/queries';
 import { BRAKE_CHAMBERS } from '@/lib/data';
 import { blogPosts as fallbackBlogPosts } from '@/data/blogPosts';
 import { APPLICATION_DATA } from '@/data/applicationsData';
+import { doesOemBrandMatchSlug, matchBrandChambers } from '@/lib/oemBrandMatching';
 
 export const revalidate = 3600; // revalidate sitemap every hour
 
@@ -139,22 +140,95 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  // OEM Brands
-  const oemBrands = ['bendix', 'meritor', 'haldex', 'wabco', 'zf-wabco', 'knorr-bremse', 'sorl', 'mgm', 'automann', 'dexter', 'tse', 'tse-brakes'];
-  const oemCategories = [
-    '',
-    '-spring-brake-chambers',
-    '-service-brake-chambers',
-    '-air-disc-brake-actuators',
+  // OEM Brands (only emit hubs that have >= 1 matching product or OEM part)
+  const oemBrands: Array<{ slug: string; name: string }> = [
+    { slug: 'bendix', name: 'Bendix' },
+    { slug: 'meritor', name: 'Meritor' },
+    { slug: 'haldex', name: 'Haldex' },
+    { slug: 'wabco', name: 'WABCO' },
+    { slug: 'zf-wabco', name: 'ZF / WABCO' },
+    { slug: 'knorr-bremse', name: 'Knorr-Bremse' },
+    { slug: 'sorl', name: 'SORL Auto Parts' },
+    { slug: 'mgm', name: 'MGM Brakes' },
+    { slug: 'automann', name: 'Automann' },
+    { slug: 'dexter', name: 'Dexter' },
+    { slug: 'tse', name: 'TSE' },
+    { slug: 'tse-brakes', name: 'TSE Brakes' },
+    { slug: 'freightliner', name: 'Freightliner' },
+    { slug: 'peterbilt', name: 'Peterbilt' },
+    { slug: 'kenworth', name: 'Kenworth' },
+    { slug: 'volvo-mack', name: 'Volvo / Mack' },
+    { slug: 'navistar', name: 'Navistar' },
+    { slug: 'scania', name: 'Scania' },
+    { slug: 'man', name: 'MAN' },
+    { slug: 'mercedes-benz', name: 'Mercedes-Benz Trucks' },
+    { slug: 'daf', name: 'DAF' },
+    { slug: 'iveco', name: 'Iveco' },
+    { slug: 'bpw', name: 'BPW' },
+    { slug: 'isuzu', name: 'Isuzu' },
+    { slug: 'hino', name: 'Hino' },
+    { slug: 'hino-isuzu', name: 'Hino / Isuzu' },
+    { slug: 'fuso', name: 'Fuso' },
+    { slug: 'mitsubishi-fuso', name: 'Mitsubishi Fuso' },
+    { slug: 'nissan', name: 'Nissan' },
+    { slug: 'nissan-ud', name: 'Nissan UD' },
+    { slug: 'kamaz', name: 'Kamaz' },
+    { slug: 'tayo-bc', name: 'Tayo-BC' },
+    { slug: 'hendrickson', name: 'Hendrickson' },
+    { slug: 'saf-holland', name: 'SAF-Holland' },
+    { slug: 'kenno', name: 'KENNO' },
+    { slug: 'oem-interchange', name: 'OEM Interchange' },
   ];
+  const oemCategories: Array<{ suffix: string; filter: string | null }> = [
+    { suffix: '', filter: null },
+    { suffix: '-spring-brake-chambers', filter: 'Spring Brake' },
+    { suffix: '-service-brake-chambers', filter: 'Service Brake' },
+    { suffix: '-air-disc-brake-actuators', filter: 'Air Disc Actuator' },
+  ];
+
   const oemCrossReferenceHubs = oemBrands.flatMap((brand) =>
-    oemCategories.map((cat) => ({
-      url: `${baseUrl}/oem-cross-reference/${brand}${cat}`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: cat === '' ? 0.9 : 0.8,
-    }))
+    oemCategories.flatMap((cat) => {
+      const hasProductMatch = matchBrandChambers(products, brand.slug, brand.name, cat.filter).length > 0;
+      const hasPartLink = products.some(
+        (c: any) =>
+          (!cat.filter || c.category === cat.filter) &&
+          c.oemPartNumbers?.some((oem: any) => doesOemBrandMatchSlug(oem.brand, brand.slug))
+      );
+      if (!hasProductMatch && !hasPartLink) return [];
+      return [
+        {
+          url: `${baseUrl}/oem-cross-reference/${brand.slug}${cat.suffix}`,
+          lastModified: new Date(),
+          changeFrequency: 'weekly' as const,
+          priority: cat.suffix === '' ? 0.9 : 0.8,
+        },
+      ];
+    })
   );
+
+  // Individual OEM Part Number cross-reference pages (canonicalized)
+  const seenOemUrls = new Set<string>();
+  const oemPartRoutes: MetadataRoute.Sitemap = [];
+  products.forEach((product) => {
+    if (!Array.isArray(product.oemPartNumbers)) return;
+    product.oemPartNumbers.forEach((oem: any) => {
+      if (!oem?.partNumber) return;
+      const rawBrand = (oem.brand || 'oem-interchange').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const brandSlug = (rawBrand === 'generic-unbranded' || !rawBrand) ? 'oem-interchange' : rawBrand;
+      const partSlug = oem.partNumber.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      if (!partSlug) return;
+      const url = `${baseUrl}/oem-cross-reference/${brandSlug}/${partSlug}`;
+      if (!seenOemUrls.has(url)) {
+        seenOemUrls.add(url);
+        oemPartRoutes.push({
+          url,
+          lastModified: product.publishedAt ? new Date(product.publishedAt) : new Date(),
+          changeFrequency: 'monthly' as const,
+          priority: 0.7,
+        });
+      }
+    });
+  });
 
   // Technical Resources
   const technicalResources = [
@@ -195,16 +269,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [
+  const deduped = new Map<string, MetadataRoute.Sitemap[number]>();
+  for (const entry of [
     ...baseRoutes,
     ...springBrakeCategories,
     ...serviceChamberCategories,
     ...adbCategories,
     ...partCategories,
     ...oemCrossReferenceHubs,
+    ...oemPartRoutes,
     ...technicalResources,
     ...applicationRoutes,
     ...productRoutes,
     ...blogRoutes,
-  ];
+  ]) {
+    if (!deduped.has(entry.url)) {
+      deduped.set(entry.url, entry);
+    }
+  }
+
+  return Array.from(deduped.values());
 }

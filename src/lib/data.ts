@@ -1,4 +1,5 @@
 import { Brand, Market, BrakeChamber, BrakeAccessory, AccessoryCategory, ChamberCategory } from '../types';
+import { ADDITIONAL_BRAKE_CHAMBERS } from './additionalChambers';
 
 export const MARKETS: Market[] = [
   { countryName: 'English', code: 'en', isActive: true, flag: '🇺🇸' },
@@ -63,9 +64,19 @@ const createChamber = (id: string, name: string, type: string, category: Chamber
       clevisPinDiameter: overrides?.clevisPinDiameter,
       yokeClevisGapWidth: overrides?.yokeClevisGapWidth,
       inletPortThreadSize: overrides?.inletPortThreadSize,
+      sphericalRadius: overrides?.sphericalRadius,
+      boltCircleDiameter: overrides?.boltCircleDiameter,
+      flangeHoleConfiguration: overrides?.flangeHoleConfiguration,
+      pilotDiameter: overrides?.pilotDiameter,
+      flangeDimension: overrides?.flangeDimension,
+      bodyLength: overrides?.bodyLength,
+      bodyOffset: overrides?.bodyOffset,
+      hydraulicPortSize: overrides?.hydraulicPortSize,
       centerBossThread: overrides?.centerBossThread,
+      portAngle: overrides?.portAngle,
+      flangeThickness: overrides?.flangeThickness,
     },
-    galleryUrls: overrides?.galleryUrls || (category === 'Spring Brake' ? ['/productsImage/spring-brake.png'] : category === 'Service Brake' ? ['/productsImage/service-brake.png'] : ['/productsImage/air-disc-actuator.png']),
+    galleryUrls: overrides?.galleryUrls || (category === 'Spring Brake' ? ['/productsImage/brc-t3030-mgm-spring-brake-7-v2.jpg'] : category === 'Air Disc Actuator' ? ['/productsImage/brc-t2424-short-stroke-combo-18.jpg'] : ['/productsImage/brc-t16-single-brake-1.jpg']),
     stock: Math.floor(Math.random() * 500) + 100,
     publishedAt: '2024-02-01T00:00:00Z',
     moq: overrides?.moq || 50,
@@ -122,10 +133,11 @@ export const BRAKE_CHAMBERS: BrakeChamber[] = [
     clevisPinDiameter: '14 mm',
     yokeClevisGapWidth: '14.5 mm',
     inletPortThreadSize: '2-M16×1.5',
-    hiddenSearchTags: ['423.106.900.0', '4231069000', '423 106 900 0', 'T24BrakeChamber', 'Type 24 air chamber', 'Single diaphragm T24'],
+    portAngle: '180°',
+    hiddenSearchTags: ['423.106.900.0', '4231069000', '423 106 900 0', 'T24BrakeChamber', 'Type 24 air chamber', 'Single diaphragm T24', 'CAM'],
     galleryUrls: ['/productsImage/brc-t16-single-brake-1.jpg', '/productsImage/brc-t16-single-brake-1-drawing.jpg'],
     oemPartNumbers: [
-      { brand: 'Wabco', partNumber: '423.106.900.0', notes: 'Direct Match' }
+      { brand: 'Wabco', partNumber: '423.106.900.0', notes: 'Direct Match (4231069000)' }
     ]
   }),
   createChamber('t30-single', 'Type 30 Single Diaphragm Air Brake Chamber (75mm Stroke)', 'Type 30', 'Service Brake', 'Standard', 28.00, {
@@ -140,10 +152,11 @@ export const BRAKE_CHAMBERS: BrakeChamber[] = [
     clevisPinDiameter: '14 mm',
     yokeClevisGapWidth: '14.5 mm',
     inletPortThreadSize: '2-M16×1.5',
+    portAngle: '180°',
     hiddenSearchTags: ['423.107.900.0', '4231079000', '423 107 900 0', 'T30BrakeChamber', 'Type 30 air chamber', 'Single diaphragm T30'],
     galleryUrls: ['/productsImage/brc-t16-single-brake-1.jpg', '/productsImage/brc-t16-single-brake-1-drawing.jpg'],
     oemPartNumbers: [
-      { brand: 'Wabco', partNumber: '423.107.900.0', notes: 'Direct Match' }
+      { brand: 'Wabco', partNumber: '423.107.900.0', notes: 'Direct Match (4231079000)' }
     ]
   }),
   createChamber('t20-mgm', 'Type 20 Single Diaphragm Air Brake Chamber (MGM Style)', 'Type 20', 'Service Brake', 'Standard', 24.00, {
@@ -252,10 +265,11 @@ export const BRAKE_CHAMBERS: BrakeChamber[] = [
     mountingStudLength: '38 mm',
     inletPortThreadSize: '2-M16×1.5',
     sphericalRadius: 'SR8',
-    hiddenSearchTags: ['423.505.000.0', '4235050000', 'T20ShortStroke', 'Stub Pushrod Air Pot', 'Type 20 short'],
+    portAngle: '0°',
+    hiddenSearchTags: ['423.505.000.0', '4235050000', 'T20ShortStroke', 'Stub Pushrod Air Pot', 'Type 20 short', 'T20 Disc'],
     galleryUrls: ['/productsImage/brc-t20-short-stroke-single-3.jpg', '/productsImage/brc-t20-short-stroke-single-3-drawing.jpg'],
     oemPartNumbers: [
-      { brand: 'Wabco', partNumber: '423.505.000.0', notes: 'Direct Match' }
+      { brand: 'Wabco', partNumber: '423.505.000.0', notes: 'Direct Match (4235050000)' }
     ]
   }),
   createChamber('t24-short', 'Type 24 Short-Stroke Single Diaphragm Brake Chamber (15mm Pushrod)', 'Type 24', 'Service Brake', 'Standard', 26.00, {
@@ -270,10 +284,10 @@ export const BRAKE_CHAMBERS: BrakeChamber[] = [
     mountingStudLength: '38 mm',
     inletPortThreadSize: '2-M16×1.5',
     sphericalRadius: 'SR8',
-    hiddenSearchTags: ['423.506.001.0', '4235060010', 'T24ShortStroke', 'Stub Pushrod Air Pot', 'Type 24 short'],
+    hiddenSearchTags: ['423.506.001.0', '4235060010', 'T24ShortStroke', 'Stub Pushrod Air Pot', 'Type 24 short', 'T24 Disc'],
     galleryUrls: ['/productsImage/brc-t20-short-stroke-single-3.jpg', '/productsImage/brc-t20-short-stroke-single-3-drawing.jpg'],
     oemPartNumbers: [
-      { brand: 'Wabco', partNumber: '423.506.001.0', notes: 'Direct Match' }
+      { brand: 'Wabco', partNumber: '423.506.001.0', notes: 'Direct Match (4235060010)' }
     ]
   }),
   createChamber('t24-flange', 'Type 24 Japanese Style 4-Bolt Flange Brake Chamber', 'Type 24', 'Service Brake', 'Standard', 26.00, {
@@ -284,10 +298,11 @@ export const BRAKE_CHAMBERS: BrakeChamber[] = [
     strokeMetric: '60 mm',
     boltCircleDiameter: 'φ87.5',
     flangeHoleConfiguration: '4-φ10.5',
-    pilotDiameter: 'φ55',
+    pilotDiameter: 'φ55 (ID 38 mm)',
+    flangeThickness: '12 mm',
     inletPortThreadSize: '1/4" NPT',
     pushrodLengthMetric: '215 mm',
-    hiddenSearchTags: ['47830-3380', 'T24FlangeChamber', 'Hino Style Service Chamber', 'Type 24 flange'],
+    hiddenSearchTags: ['47830-3380', 'T24FlangeChamber', 'Hino Style Service Chamber', 'Type 24 flange', 'T24 4holes'],
     galleryUrls: ['/productsImage/brc-t24-japanese-flange-brake-4.jpg', '/productsImage/brc-t24-japanese-flange-brake-4-drawing.jpg'],
     oemPartNumbers: [
       { brand: 'Hino/Isuzu', partNumber: '47830-3380', notes: 'Direct Match' }
@@ -480,8 +495,9 @@ export const BRAKE_CHAMBERS: BrakeChamber[] = [
     clevisPinDiameter: '12.5 mm',
     yokeClevisGapWidth: '14.5 mm',
     inletPortThreadSize: '2-3/8" NPT',
+    portAngle: '45°/90°',
     pushrodLengthMetric: '200 mm',
-    hiddenSearchTags: ['3430051', 'NT3030STD-WC', 'NT3030', '5009011', 'GC3030', '3030MGMSpring', '30/30 Spring Brake Pot', 'MGM Spring Brake Canister'],
+    hiddenSearchTags: ['3430051', 'NT3030STD-WC', 'NT3030', '5009011', 'GC3030', 'T3030DD', '3030MGMSpring', '30/30 Spring Brake Pot', 'MGM Spring Brake Canister'],
     galleryUrls: ['/productsImage/brc-t3030-mgm-spring-brake-7-v2.jpg', '/productsImage/brc-t3030-mgm-spring-brake-7-drawing.jpg'],
     oemPartNumbers: [
       { brand: 'MGM', partNumber: '3430051', notes: 'Direct Match' },
@@ -570,14 +586,16 @@ export const BRAKE_CHAMBERS: BrakeChamber[] = [
     brakingMethod: 'Double Diaphragm',
     weight: '16.5 lbs',
     strokeMetric: '57 mm',
-    pilotDiameter: 'φ55',
+    pilotDiameter: 'φ55 (ID 38 mm)',
+    flangeThickness: '12 mm',
     flangeHoleConfiguration: '4-φ10.5',
     flangeDimension: '80 mm',
     clevisPinDiameter: '36 mm',
     yokeClevisGapWidth: '20 mm',
-    inletPortThreadSize: 'Z1/4"',
+    inletPortThreadSize: 'Z1/4" / 2×Z3/8" NPT',
     bodyLength: '340 mm',
-    hiddenSearchTags: ['47850-4081', '47850-4091', 'Hino Maxibrake Chamber', 'Japanese Flange Spring Brake'],
+    pushrodLengthMetric: '169 mm',
+    hiddenSearchTags: ['47850-4081', '47850-4091', '47850-4081/4091', 'T2024DD 4holes', 'Hino Maxibrake Chamber', 'Japanese Flange Spring Brake'],
     galleryUrls: ['/productsImage/brc-t2430-flange-spring-brake-9.jpg', '/productsImage/brc-t2430-flange-spring-brake-9-drawing.jpg'],
     oemPartNumbers: [
       { brand: 'Hino/Isuzu', partNumber: '47850-4081', notes: 'Original No Variant A' },
@@ -723,8 +741,9 @@ export const BRAKE_CHAMBERS: BrakeChamber[] = [
     yokeClevisGapWidth: '14 mm',
     inletPortThreadSize: '2-3/8" NPT',
     bodyLength: '145 mm',
+    pushrodLengthMetric: '350 mm',
     application: 'Heavy Truck Rear',
-    hiddenSearchTags: ['47850-1080', '47850-1180', 'Hino Truck Brake Chamber'],
+    hiddenSearchTags: ['47850-1080', '47850-1180', '47850-1080/1180', 'Hino Truck Brake Chamber'],
     galleryUrls: ['/productsImage/brc-hino-he-rear-brake-12.jpg', '/productsImage/brc-hino-he-rear-brake-12-drawing.jpg'],
     oemPartNumbers: [
       { brand: 'Hino', partNumber: '47850-1080', notes: 'Primary' },
@@ -832,7 +851,8 @@ export const BRAKE_CHAMBERS: BrakeChamber[] = [
     yokeClevisGapWidth: '14.15 mm',
     inletPortThreadSize: '2-M22×1.5',
     bodyLength: '290 mm',
-    hiddenSearchTags: ['925.321.202.0', 'WABCO Style Combination Chamber'],
+    pushrodLengthMetric: '295 mm',
+    hiddenSearchTags: ['925.321.202.0', '9253212020', 'WABCO Style Combination Chamber'],
     galleryUrls: ['/productsImage/brc-t1624-wabco-spring-brake-14.jpg', '/productsImage/brc-t1624-wabco-spring-brake-14-drawing.jpg'],
     oemPartNumbers: [
       { brand: 'Wabco', partNumber: '925.321.202.0', notes: 'Direct Match' }
@@ -1161,6 +1181,13 @@ export const BRAKE_CHAMBERS: BrakeChamber[] = [
       { brand: 'Isuzu', partNumber: '1-48250-248', notes: 'Direct Match' }
     ]
   }),
+  ...ADDITIONAL_BRAKE_CHAMBERS.map((chamber) => {
+    if (seenChamberSlugs.has(chamber.slug)) {
+      throw new Error('SLUG COLLISION DETECTED for additional chamber: ' + chamber.slug);
+    }
+    seenChamberSlugs.add(chamber.slug);
+    return chamber;
+  }),
 ];
 
 const seenAccessorySlugs = new Set<string>();
@@ -1180,7 +1207,7 @@ const createAccessory = (id: string, name: string, category: AccessoryCategory, 
     priceUSD: priceUSD,
     description: `<p>High quality ${category.toLowerCase()} perfect for wholesale bulk orders.</p>`,
     features: features,
-    galleryUrls: ['/productsImage/chamber-parts-kit.png'],
+    galleryUrls: ['/images/products/brc-brake-chamber-replacement-parts-kits.jpg'],
     stock: Math.floor(Math.random() * 1000) + 200,
     publishedAt: '2024-03-05T00:00:00Z',
   };

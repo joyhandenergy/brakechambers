@@ -1,7 +1,9 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import Script from 'next/script';
 import { getProducts, getPageSeo } from '@/sanity/queries';
+import { buildPageMetadata } from '@/lib/seo';
+import { filterProductsBySearchParams } from '@/lib/listingFilters';
+import { paginateItems, parsePageParam, PRODUCT_PAGE_SIZE, type RawSearchParams } from '@/lib/pagination';
 import ProductListingLayout from '@/features/products/components/ProductListingLayout';
 import GlobalFAQAccordion from '@/components/ui/GlobalFAQAccordion';
 import SectionHeader from '@/components/ui/SectionHeader';
@@ -10,50 +12,38 @@ import Link from 'next/link';
 
 export const revalidate = 60;
 
-export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getPageSeo('/spring-brake-chambers');
+export async function generateMetadata(props: {
+  searchParams?: Promise<RawSearchParams>;
+}): Promise<Metadata> {
+  const searchParams = props.searchParams ? await props.searchParams : undefined;
+  const [seo, allProducts] = await Promise.all([getPageSeo('/spring-brake-chambers'), getProducts()]);
+  const filtered = filterProductsBySearchParams(
+    allProducts.filter((c) => c.category === 'Spring Brake'),
+    searchParams
+  );
+  const { currentPage } = paginateItems(filtered, parsePageParam(searchParams), PRODUCT_PAGE_SIZE);
+
   const title = seo?.title || 'Spring Brake Chambers: OEM Replacements for Trucks & Trailers | BRC';
-  const description = seo?.description || 'Factory-direct spring brake chambers for heavy-duty trucks, trailers, and transit buses. Type 20/24, 24/24, 30/30, and 24/30 available. Direct Bendix, Haldex, Meritor & WABCO replacements.';
+  const description = seo?.description || 'Factory-direct spring brake chambers for semi trucks & trailers: Type 30/30 (3030), 24/30, 24/24 & 20/24 in standard (short) and long stroke.';
   const keywords = seo?.keywords?.length
     ? seo.keywords
-    : ['Spring Brake Chambers', 'Type 30/30', 'Commercial Air Brakes', 'Heavy-Duty Brake Chambers', 'Bendix Replacement', 'Meritor Replacement'];
+    : ['Spring Brake Chambers', '3030 Brake Chamber', 'Type 30/30', 'Long Stroke Brake Chamber', 'Short Stroke Brake Chamber', 'Semi Truck Brake Chamber', 'Trailer Brake Chamber', 'Bendix Replacement', 'Meritor Replacement'];
 
-  return {
+  return buildPageMetadata({
     title,
     description,
+    path: '/spring-brake-chambers',
     keywords,
-    alternates: {
-      canonical: 'https://www.brakechambers.com/spring-brake-chambers',
-    },
-    openGraph: {
-      title,
-      description,
-      url: 'https://www.brakechambers.com/spring-brake-chambers',
-      type: 'website',
-    },
-  };
+    image: '/images/products/brc-heavy-duty-spring-brake-chambers.jpg',
+    page: currentPage,
+    queryParams: searchParams,
+  });
 }
 
-export default async function SpringBrakesPage(props: { searchParams?: Promise<{ [key: string]: string | string[] | undefined }> }) {
+export default async function SpringBrakesPage(props: { searchParams?: Promise<RawSearchParams> }) {
   const BRAKE_CHAMBERS = await getProducts();
   const searchParams = props.searchParams ? await props.searchParams : undefined;
-  
-  // Base Filter for Spring Brakes
-  let products = BRAKE_CHAMBERS.filter(c => c.category === 'Spring Brake');
-
-  // Legacy basic filters for main page
-  if (searchParams?.filter) {
-    const filter = searchParams.filter as string;
-    if (filter === 'Piggyback Kit') {
-      products = products.filter(c => c.name.toLowerCase().includes('piggyback'));
-    } else if (filter === 'Long Stroke') {
-      products = products.filter(c => c.strokeSize === 'Long Stroke');
-    } else if (filter === 'Standard Stroke') {
-      products = products.filter(c => c.strokeSize === 'Standard');
-    } else if (filter === 'Complete Assembly') {
-      products = products.filter(c => !c.name.toLowerCase().includes('piggyback'));
-    }
-  }
+  const products = BRAKE_CHAMBERS.filter((c) => c.category === 'Spring Brake');
 
   const seoContent = (
     <>
@@ -77,10 +67,10 @@ export default async function SpringBrakesPage(props: { searchParams?: Promise<{
           <div className="pt-4 border-t border-slate-200/80 space-y-8">
             <div className="space-y-2">
               <h3 className="text-lg font-bold text-navy-950">
-                1. Industry-Standard Type 30/30 Spring Brake Chambers
+                1. Industry-Standard Type 30/30 (3030) Spring Brake Chambers
               </h3>
               <p className="text-slate-600">
-                The standard workhorse for North American heavy-duty Class 8 trucks, tractors, and tandem-axle trailers. Our <Link href="/spring-brake-chambers/30-30-air-brake-chambers" className="text-amber-600 font-bold hover:underline">Type 30/30 Spring Brake Chambers</Link>{' '}feature 30 sq. in. effective area on both service and parking sections, delivering FMVSS-121 compliant stopping torque and parking hold. Available in both Standard Stroke (2.5&quot;) and Long Stroke (3.0&quot;) configurations for enhanced push-rod reserve travel.
+                The standard workhorse for North American heavy-duty Class 8 semi trucks, tractors, and tandem-axle trailers. Our <Link href="/spring-brake-chambers/30-30-air-brake-chambers" className="text-amber-600 font-bold hover:underline">Type 30/30 (3030) Spring Brake Chambers</Link>{' '}feature 30 sq. in. effective area on both service and parking sections, delivering FMVSS-121 compliant stopping torque and parking hold. Available in both Standard / Short Stroke (2.5&quot;) and Long Stroke (3.0&quot;) configurations for enhanced push-rod reserve travel. See our <Link href="/technical-resources/stroke-length" className="text-amber-600 font-bold hover:underline">Long Stroke vs. Short Stroke Brake Chamber Guide</Link>{' '}for CVSA limits.
               </p>
             </div>
 
@@ -147,7 +137,7 @@ export default async function SpringBrakesPage(props: { searchParams?: Promise<{
           },
           {
             q: 'Do you offer long-stroke spring brake chambers?',
-            a: 'Yes. BRC manufactures Type 30/30 Long Stroke (LS) spring brake chambers for applications with high brake shoe wear rates. Long-stroke chambers provide extra push-rod travel margin to maintain correct brake adjustment as shoes wear.'
+            a: 'Yes. BRC manufactures Type 30/30 (3030) Long Stroke (LS) and standard (short-stroke) spring brake chambers for semi trucks, trailers, and vocational applications with high brake shoe wear rates. Long-stroke chambers provide extra push-rod travel margin to maintain correct brake adjustment.'
           },
           {
             q: 'Can I mix spring brake chamber types on the same axle?',
@@ -156,7 +146,7 @@ export default async function SpringBrakesPage(props: { searchParams?: Promise<{
         ]} />
       </section>
 
-      <Script id="spring-brakes-schema" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
         {
           "@context": "https://schema.org",
           "@type": "CollectionPage",

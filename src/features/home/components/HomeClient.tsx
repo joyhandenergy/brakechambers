@@ -22,7 +22,7 @@ const HERO_SLIDES = [
     badge: "Direct Factory",
     badgeIcon: <Settings className="w-4 h-4 inline-block mr-1.5 -mt-0.5" />,
     title: <>OEM Brake Chamber <br /><span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-500 to-navy-400">Manufacturer <br className="block md:hidden" />in China.</span></>,
-    description: "Source direct from our large-scale IATF 16949-aligned facility in Zhejiang, China. Eliminate middleman markups on premium aftermarket brake chambers for trucks, trailers, and commercial fleets worldwide.",
+    description: "Source direct from our large-scale IATF 16949-aligned facility in Zhejiang, China. Eliminate middleman markups on heavy-duty air brake chambers for semi trucks, trailers, and commercial fleets worldwide.",
     cta1: { text: "Get Factory Pricing", link: "/quote" },
     cta2: { text: "Request Free Samples", link: "/contact" },
     image: "/images/home/hero_truck_image_1.jpg",
@@ -33,8 +33,8 @@ const HERO_SLIDES = [
     id: 2,
     badge: "Heavy-Duty Engineering",
     badgeIcon: <Cpu className="w-4 h-4 inline-block mr-1.5 -mt-0.5" />,
-    title: <>Precision-Built Brake Chambers for <br /><span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-500 to-navy-400">Trucks & Trailers.</span></>,
-    description: "Engineered to eliminate air leaks and deliver perfectly balanced braking under extreme road pressure. Direct fit, form, and function match for Bendix, Haldex, Meritor, Knorr-Bremse, and WABCO tolerances.",
+    title: <>Precision Air Brake Chambers for <br /><span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-500 to-navy-400">Semi Trucks &amp; Trailers.</span></>,
+    description: "Standard (short-stroke) and long-stroke chambers engineered to eliminate air leaks and deliver balanced braking under extreme pressure. Direct fit, form, and function match for Bendix, Haldex, Meritor, Knorr-Bremse, and WABCO.",
     cta1: { text: "View Product Catalog", link: "/products" },
     cta2: { text: "Request Test Samples", link: "/contact" },
     image: "/images/home/hero_truck_image_2.jpg",
@@ -131,9 +131,15 @@ export default function HomeClient({ blogPosts }: HomeClientProps) {
                   <div className="inline-block px-3 py-1 mb-4 md:px-4 md:py-1.5 md:mb-6 rounded-full bg-gradient-to-r from-navy-800 to-navy-900 border border-navy-700 text-amber-400 text-[10px] md:text-[11px] font-bold uppercase tracking-widest shadow-xl shadow-navy-950 whitespace-nowrap">
                     {slide.badgeIcon} {slide.badge}
                   </div>
-                  <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-white mb-4 md:mb-6 tracking-tight drop-shadow-2xl">
-                    {slide.title}
-                  </h2>
+                  {index === 0 ? (
+                    <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-white mb-4 md:mb-6 tracking-tight drop-shadow-2xl">
+                      {slide.title}
+                    </h1>
+                  ) : (
+                    <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-white mb-4 md:mb-6 tracking-tight drop-shadow-2xl">
+                      {slide.title}
+                    </h2>
+                  )}
                   <p className="text-[15px] md:text-[16px] leading-[1.6] mb-8 md:mb-10 max-w-2xl font-normal text-navy-100">
                     {slide.description}
                   </p>
@@ -186,8 +192,8 @@ export default function HomeClient({ blogPosts }: HomeClientProps) {
             <div className="max-w-2xl flex flex-col items-center md:items-start">
               <SectionHeader
                 badge="Product Lines"
-                title="Explore Our Brake Chamber Range: Spring, Service, ADB & Parts"
-                description="Browse BRC's complete range of aftermarket brake chambers for trucks, trailers, and commercial fleets. Every category is manufactured to IATF 16949 standards and cross-referenced against Bendix, Haldex, Meritor, Knorr-Bremse, and WABCO part numbers."
+                title="Explore Our Air Brake Chamber Range: Spring, Service, ADB & Parts"
+                description="Browse BRC's complete range of aftermarket air brake chambers for semi trucks, trailers, and commercial fleets—including 30/30 (3030) spring brakes and Type 24 service chambers in standard (short-stroke) and long-stroke configurations."
                 align="left"
                 theme="light"
                 accentColor="amber"
@@ -215,7 +221,7 @@ export default function HomeClient({ blogPosts }: HomeClientProps) {
                     </div>
                   </div>
                   <div className="text-slate-600 text-[14px] md:text-[15px] leading-[1.6] font-normal max-w-md mb-4 hidden sm:block">Heavy-duty combination spring brake chambers managing both service and parking brake functions. Precision-machined internal bore delivers consistent mechanical advantage across millions of cycles.</div>
-                  <div className="text-navy-900 font-bold text-[11px] uppercase tracking-widest mb-6">Type 20/24 · Type 24/24 · Type 30/30 · Type 24/30</div>
+                  <div className="text-navy-900 font-bold text-[11px] uppercase tracking-widest mb-6">Type 20/24 · Type 24/24 · Type 30/30 (3030) · Standard &amp; Long Stroke</div>
                   <div className="flex items-center text-amber-600 font-extrabold text-[12px] uppercase tracking-widest group-hover:text-amber-500 transition-colors">
                     View Spring Brake Specs <ArrowRight className="w-4 h-4 ml-2 transform group-hover:translate-x-1 transition-transform" />
                   </div>
@@ -242,7 +248,7 @@ export default function HomeClient({ blogPosts }: HomeClientProps) {
                     </div>
                   </div>
                   <div className="text-slate-600 text-[14px] md:text-[15px] leading-[1.6] font-normal max-w-md mb-4 hidden sm:block">Factory-direct service brake chambers engineered for precise pneumatic response on drum brake systems. Available for steer axle, drive axle, and trailer applications. Manufactured to IATF 16949 standards and pressure-tested before shipment.</div>
-                  <div className="text-navy-900 font-bold text-[11px] uppercase tracking-widest mb-6">Size 9 · Size 12 · Size 16 · Size 20 · Size 24 · Size 30</div>
+                  <div className="text-navy-900 font-bold text-[11px] uppercase tracking-widest mb-6">Type 9 · Type 12 · Type 16 · Type 20 · Type 24 · Type 30</div>
                   <div className="flex items-center text-amber-600 font-extrabold text-[12px] uppercase tracking-widest group-hover:text-amber-500 transition-colors">
                     View Service Specs <ArrowRight className="w-4 h-4 ml-2 transform group-hover:translate-x-1 transition-transform" />
                   </div>

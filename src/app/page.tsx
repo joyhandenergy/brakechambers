@@ -1,33 +1,26 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import Script from 'next/script';
 import HomeClient from '@/features/home/components/HomeClient';
 import { getBlogPosts, getPageSeo } from '@/sanity/queries';
+import { buildPageMetadata } from '@/lib/seo';
 
 export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getPageSeo('/');
-  const title = seo?.title || 'BRC Brake Chambers | Premier Aftermarket Manufacturer for Heavy-Duty Trucks';
-  const description = seo?.description || 'The world leader in aftermarket commercial brake chambers. Delivering direct OEM-grade replacements for Bendix, Haldex, Meritor, and Wabco to global fleets.';
+  const title = seo?.title || 'Brake Chamber Manufacturer & Supplier for Trucks | BRC';
+  const description = seo?.description || 'Direct manufacturer of air brake chambers, 30/30 (3030) spring brakes & long-stroke actuators for semi trucks and trailers. IATF 16949 OEM replacements.';
   const keywords = seo?.keywords?.length
-    ? seo.keywords.join(', ')
-    : 'Brake Chambers, Commercial Air Brakes, Bendix Replacement, Meritor Replacement, Wabco Replacement, Haldex Replacement, Heavy Duty Truck Parts, Spring Brakes, Service Brakes, Air Disc Brakes';
+    ? seo.keywords
+    : 'Brake Chambers, Air Brake Chambers, Commercial Air Brakes, Semi Truck Brake Chambers, Trailer Brake Chambers, 3030 Brake Chamber, Type 24 Brake Chamber, Long Stroke Brake Chamber, Short Stroke Brake Chamber, Bendix Replacement, Meritor Replacement, Wabco Replacement, Haldex Replacement';
 
-  return {
+  return buildPageMetadata({
     title,
     description,
+    path: '/',
     keywords,
-    alternates: {
-      canonical: 'https://www.brakechambers.com',
-    },
-    openGraph: {
-      title,
-      description,
-      url: 'https://www.brakechambers.com',
-      type: 'website',
-    },
-  };
+    image: '/images/hero_image1.jpg',
+  });
 }
 
 export default async function Home() {
@@ -36,41 +29,45 @@ export default async function Home() {
   // Structured Data (JSON-LD) for SEO
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Manufacturer",
+    "@type": "Organization",
     "name": "BRC Brake Chambers",
-    "description": "Premier aftermarket manufacturer of heavy-duty commercial vehicle brake chambers, offering direct replacements for Bendix, Haldex, Meritor, and Wabco.",
+    "legalName": "Zhejiang GAP Auto Parts Co., Ltd.",
     "url": "https://www.brakechambers.com",
+    "logo": "https://www.brakechambers.com/images/logo-brc.png",
+    "image": "https://www.brakechambers.com/images/hero_image1.jpg",
+    "description": "Direct manufacturer of heavy-duty commercial air brake chambers, 30/30 spring brakes, service chambers, and air disc brake actuators replacing Bendix, Haldex, Meritor, and WABCO.",
     "foundingDate": "2005",
-    "category": "Automotive Parts Manufacturer",
-    "productsSupported": [
-      "Spring Brakes",
-      "Service Brakes",
-      "Air Disc Brakes",
-      "Piggyback Kits",
-      "Slack Adjusters"
-    ],
-    "brand": {
-      "@type": "Brand",
-      "name": "BRC"
-    }
+    "email": "sales@brakechambers.com",
+    "telephone": "+86-133-9585-6758",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Block 3, No 55 Tianyang Rd, Fengqiao",
+      "addressLocality": "Zhuji",
+      "addressRegion": "Zhejiang",
+      "postalCode": "311811",
+      "addressCountry": "CN"
+    },
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "telephone": "+86-133-9585-6758",
+      "contactType": "sales",
+      "email": "sales@brakechambers.com",
+      "availableLanguage": ["English", "Chinese"]
+    },
+    "sameAs": [
+      "https://www.facebook.com/profile.php?id=61594923702878",
+      "https://www.instagram.com/brakechambers",
+      "https://www.youtube.com/@BrakeChambers",
+      "https://www.tiktok.com/@brakechambers"
+    ]
   };
 
   return (
     <>
-      <Script
-        id="home-jsonld"
+      <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      
-      {/* 
-        Visually hidden H1 for SEO. 
-        This establishes the primary keyword context for the entire page, 
-        resolving the issue of the rotating carousel headers. 
-      */}
-      <h1 className="sr-only">
-        Heavy Duty Commercial Brake Chamber Manufacturer & Aftermarket Replacements
-      </h1>
 
       {/* Render the interactive client component */}
       <HomeClient blogPosts={blogPosts} />

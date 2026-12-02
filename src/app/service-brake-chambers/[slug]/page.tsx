@@ -4,6 +4,9 @@ import type { Metadata } from 'next';
 import { getProducts, getPageSeo } from '@/sanity/queries';
 import { SERVICE_CHAMBERS_META } from '@/lib/categoryMeta';
 import { findProductBySlug, getAllSlugsForProduct } from '@/lib/slugMapping';
+import { buildPageMetadata } from '@/lib/seo';
+import { filterProductsBySearchParams, filterSubCategoryProducts } from '@/lib/listingFilters';
+import { paginateItems, parsePageParam, PRODUCT_PAGE_SIZE, type RawSearchParams } from '@/lib/pagination';
 import ProductListingLayout from '@/features/products/components/ProductListingLayout';
 import ProductDetailLayout from '@/features/products/product-detail/ProductDetailLayout';
 
@@ -22,51 +25,43 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata(
-  props: { params: Promise<{ slug: string }> }
+  props: { params: Promise<{ slug: string }>; searchParams?: Promise<RawSearchParams> }
 ): Promise<Metadata> {
   const BRAKE_CHAMBERS = await getProducts();
   const params = await props.params;
+  const searchParams = props.searchParams ? await props.searchParams : undefined;
   const { slug } = params;
   
   const pageSeo = await getPageSeo(`/service-brake-chambers/${slug}`);
   const meta = SERVICE_CHAMBERS_META[slug];
   if (meta || pageSeo) {
+    const subProducts = filterSubCategoryProducts(BRAKE_CHAMBERS, 'service-brake-chambers', slug);
+    const filtered = filterProductsBySearchParams(subProducts, searchParams);
+    const { currentPage } = paginateItems(filtered, parsePageParam(searchParams), PRODUCT_PAGE_SIZE);
     const title = pageSeo?.title || meta?.title || `${slug} | BRC`;
-    const description = pageSeo?.description || meta?.desc;
-    return {
+    const description = pageSeo?.description || meta?.desc || 'Factory-direct service brake chambers.';
+    return buildPageMetadata({
       title,
       description,
+      path: `/service-brake-chambers/${slug}`,
       keywords: pageSeo?.keywords?.length ? pageSeo.keywords : [meta?.name || slug, 'Commercial Air Brakes', 'Service Brake Chambers'],
-      alternates: {
-        canonical: `https://www.brakechambers.com/service-brake-chambers/${slug}`,
-      },
-      openGraph: {
-        title,
-        description,
-        url: `https://www.brakechambers.com/service-brake-chambers/${slug}`,
-        type: 'website',
-      },
-    };
+      image: '/images/products/brc-commercial-truck-service-brake-chambers.jpg',
+      page: currentPage,
+      queryParams: searchParams,
+    });
   }
 
   const product = findProductBySlug(BRAKE_CHAMBERS, slug, 'Service Brake');
   if (product) {
     const title = product.seo?.metaTitle || `${product.name} | BRC Manufacturer`;
     const description = product.seo?.metaDescription || `Wholesale ${product.name}. Factory direct pricing.`;
-    return {
+    return buildPageMetadata({
       title,
       description,
-      keywords: product.seo?.keywords,
-      alternates: {
-        canonical: `https://www.brakechambers.com/service-brake-chambers/${product.slug}`,
-      },
-      openGraph: {
-        title,
-        description,
-        url: `https://www.brakechambers.com/service-brake-chambers/${product.slug}`,
-        type: 'website',
-      },
-    };
+      path: `/service-brake-chambers/${product.slug}`,
+      keywords: product.seo?.keywords || [product.type, product.name, 'Service Brake Chamber', 'BRC'],
+      image: product.galleryUrls?.[0] || product.imageUrl || '/images/products/brc-commercial-truck-service-brake-chambers.jpg',
+    });
   }
 
   return { title: 'Not Found' };
@@ -86,20 +81,7 @@ export default async function ServiceBrakesSlugPage(
   // 1. Is it a Sub-Category?
   const meta = SERVICE_CHAMBERS_META[slug];
   if (meta) {
-    let products = BRAKE_CHAMBERS.filter(c => c.category === 'Service Brake');
-    
-    // Apply strict category filtering
-    if (slug.includes('type-20')) {
-      products = products.filter(c => c.type.includes('Type 20'));
-    } else if (slug.includes('type-30')) {
-      products = products.filter(c => c.type.includes('Type 30'));
-    } else if (slug.includes('type-12-16-24')) {
-      products = products.filter(c => c.type.includes('Type 12') || c.type.includes('Type 16') || c.type.includes('Type 24'));
-    } else if (slug.includes('welded-clevis')) {
-      products = products.filter(c => c.name.toLowerCase().includes('welded'));
-    } else if (slug.includes('type-36')) {
-      products = products.filter(c => c.type.includes('Type 36'));
-    }
+    const products = filterSubCategoryProducts(BRAKE_CHAMBERS, 'service-brake-chambers', slug);
 
     return (
       <ProductListingLayout
@@ -107,6 +89,7 @@ export default async function ServiceBrakesSlugPage(
         description={meta.desc}
         badge="Sub-Category"
         baseCategory="service-brake-chambers"
+        basePath={`/service-brake-chambers/${slug}`}
         products={products}
         searchParams={searchParams}
         seoText={meta.seoText}

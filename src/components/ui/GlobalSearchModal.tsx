@@ -12,33 +12,39 @@ interface GlobalSearchModalProps {
   products?: BrakeChamber[];
 }
 
-export default function GlobalSearchModal({ products = BRAKE_CHAMBERS }: GlobalSearchModalProps) {
+export default function GlobalSearchModal({ products }: GlobalSearchModalProps) {
   const router = useRouter();
   const { isOpen, closeSearch } = useSearchModalStore();
   const [query, setQuery] = useState('');
-  const [productList, setProductList] = useState<BrakeChamber[]>(products);
+  const [remoteProducts, setRemoteProducts] = useState<BrakeChamber[] | null>(null);
+  const hasFetchedRef = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Synchronize state when products prop updates
+  const productList = (products && products.length > 0)
+    ? products
+    : (remoteProducts && remoteProducts.length > 0 ? remoteProducts : BRAKE_CHAMBERS);
+
+  // Lazy-fetch live Sanity catalog only when the modal is opened
   useEffect(() => {
-    if (products && products.length > 0) {
-      setProductList(products);
-    } else {
-      // Fallback background fetch if prop was empty
-      let isMounted = true;
-      fetch('/api/products')
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data) => {
-          if (isMounted && Array.isArray(data) && data.length > 0) {
-            setProductList(data);
-          }
-        })
-        .catch(() => {});
-      return () => {
-        isMounted = false;
-      };
+    if (!isOpen || (products && products.length > 0) || hasFetchedRef.current) {
+      return;
     }
-  }, [products]);
+    hasFetchedRef.current = true;
+    let isMounted = true;
+    fetch('/api/products')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (isMounted && Array.isArray(data) && data.length > 0) {
+          setRemoteProducts(data);
+        }
+      })
+      .catch(() => {
+        hasFetchedRef.current = false;
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, [isOpen, products]);
 
   const handleClose = React.useCallback(() => {
     setQuery('');

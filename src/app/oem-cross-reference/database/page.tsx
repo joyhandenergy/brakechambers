@@ -4,13 +4,27 @@ import Link from 'next/link';
 import PageHeader from '@/components/layout/PageHeader';
 import BreadcrumbSchema from '@/components/layout/BreadcrumbSchema';
 import { Download, Table, FileSpreadsheet } from 'lucide-react';
-import { getProducts } from '@/sanity/queries';
+import { getProducts, getPageSeo } from '@/sanity/queries';
+import { buildPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Full Interchange Database | BRC Brake Chambers',
-  description: 'View or download our complete commercial brake chamber cross-reference database mapping Bendix, Knorr-Bremse, ZF/WABCO, Meritor, Haldex, and more to BRC equivalents.',
-  keywords: ['Brake Chamber Database', 'Download Cross Reference', 'Air Brake Interchange PDF', 'Fleet Maintenance Data'],
-};
+export const revalidate = 3600;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getPageSeo('/oem-cross-reference/database');
+  const title = seo?.title || 'Full Interchange Database | BRC Brake Chambers';
+  const description = seo?.description || 'View or download our complete commercial brake chamber cross-reference database mapping Bendix, Knorr-Bremse, ZF/WABCO, Meritor, Haldex, and more to BRC equivalents.';
+  const keywords = seo?.keywords?.length
+    ? seo.keywords
+    : ['Brake Chamber Database', 'Download Cross Reference', 'Air Brake Interchange PDF', 'Fleet Maintenance Data'];
+
+  return buildPageMetadata({
+    title,
+    description,
+    path: '/oem-cross-reference/database',
+    keywords,
+    image: '/images/pageheaders/brc_crossreference.jpg',
+  });
+}
 
 export default async function DatabasePage() {
   
@@ -19,6 +33,7 @@ export default async function DatabasePage() {
   const allMappings: Array<{
     oemBrand: string;
     oemPart: string;
+    oemHref: string;
     brcEquivalent: string;
     category: string;
     brcSlug: string;
@@ -27,12 +42,22 @@ export default async function DatabasePage() {
   BRAKE_CHAMBERS.forEach(chamber => {
     if (chamber.oemPartNumbers) {
       chamber.oemPartNumbers.forEach(oem => {
+        const rawBrand = (oem.brand || 'oem-interchange').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        const brandSlug = (rawBrand === 'generic-unbranded' || !rawBrand) ? 'oem-interchange' : rawBrand;
+        const partSlug = oem.partNumber.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
         allMappings.push({
           oemBrand: oem.brand,
           oemPart: oem.partNumber,
+          oemHref: `/oem-cross-reference/${brandSlug}/${partSlug}`,
           brcEquivalent: chamber.name,
           category: chamber.category,
-          brcSlug: chamber.category === 'Spring Brake' ? `/spring-brake-chambers/${chamber.slug}` : `/service-brake-chambers/${chamber.slug}`
+          brcSlug: chamber.category === 'Spring Brake'
+            ? `/spring-brake-chambers/${chamber.slug}`
+            : chamber.category === 'Air Disc Actuator'
+              ? `/air-disc-brake-actuators/${chamber.slug}`
+              : chamber.category === 'Parts & Kits'
+                ? `/parts-and-kits/${chamber.slug}`
+                : `/service-brake-chambers/${chamber.slug}`
         });
       });
     }
@@ -97,7 +122,11 @@ export default async function DatabasePage() {
                   {allMappings.map((row, idx) => (
                     <tr key={idx} className="hover:bg-slate-50 transition-colors group">
                       <td className="p-4 sm:p-5 font-medium text-slate-700 whitespace-nowrap group-hover:text-navy-900">{row.oemBrand}</td>
-                      <td className="p-4 sm:p-5 font-mono font-bold text-navy-900 whitespace-nowrap bg-slate-50/50 group-hover:bg-transparent">{row.oemPart}</td>
+                      <td className="p-4 sm:p-5 font-mono font-bold text-navy-900 whitespace-nowrap bg-slate-50/50 group-hover:bg-transparent">
+                        <Link href={row.oemHref} className="hover:text-amber-600 hover:underline">
+                          {row.oemPart}
+                        </Link>
+                      </td>
                       <td className="p-4 sm:p-5 text-slate-500 text-sm whitespace-nowrap uppercase tracking-wider">{row.category}</td>
                       <td className="p-4 sm:p-5 font-bold text-emerald-600 whitespace-nowrap">{row.brcEquivalent}</td>
                       <td className="p-4 sm:p-5 text-right whitespace-nowrap">

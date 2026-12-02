@@ -5,12 +5,27 @@ import PageHeader from '@/components/layout/PageHeader';
 import BreadcrumbSchema from '@/components/layout/BreadcrumbSchema';
 import { ShieldCheck, MessageCircle, ArrowRight, CheckCircle2 } from 'lucide-react';
 import RequestForm from './RequestForm';
+import { getPageSeo } from '@/sanity/queries';
+import { buildPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Request an OEM Cross-Match | BRC Brake Chambers',
-  description: 'Can\'t find your exact brake chamber part number? Submit your part details or photos to our factory technical team and we will help identify the correct BRC replacement.',
-  keywords: ['Request Brake Chamber Cross Reference', 'Unknown Air Brake Part', 'Engineering Match', 'Brake Chamber Drawing Fitment'],
-};
+export const revalidate = 3600;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getPageSeo('/oem-cross-reference/request');
+  const title = seo?.title || 'Request an OEM Brake Chamber Cross Reference | BRC';
+  const description = seo?.description || 'Submit your OEM or competitor brake chamber part number to request a compatible BRC cross-reference and identify the right replacement product.';
+  const keywords = seo?.keywords?.length
+    ? seo.keywords
+    : ['Request Brake Chamber Cross Reference', 'Unknown Air Brake Part', 'Engineering Match', 'Brake Chamber Drawing Fitment'];
+
+  return buildPageMetadata({
+    title,
+    description,
+    path: '/oem-cross-reference/request',
+    keywords,
+    image: '/images/pageheaders/brc_crossreference.jpg',
+  });
+}
 
 export default function RequestMatchPage() {
   return (

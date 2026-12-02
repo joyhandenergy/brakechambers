@@ -10,7 +10,7 @@ export default function OEMQuickLinks({ categoryName }: { categoryName: string }
     { name: 'Haldex', slug: 'haldex' },
     { name: 'Wabco', slug: 'wabco' },
     { name: 'MGM', slug: 'mgm' },
-    { name: 'TSI', slug: 'tsi' },
+    { name: 'TSE', slug: 'tse' },
   ];
 
   return (

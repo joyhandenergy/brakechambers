@@ -10,20 +10,20 @@ export type CategoryMetaItem = {
 
 export const SPRING_BRAKES_META: Record<string, CategoryMetaItem> = {
   '30-30-air-brake-chambers': {
-    title: '30/30 Air Brake Chambers | Wholesale | BRC',
-    desc: 'Factory-direct 30/30 air brake chambers. OEM replacements for heavy-duty semi trucks.',
-    name: '30/30 Air Brake Chambers',
+    title: 'Type 30/30 (3030) Brake Chambers for Semi Trucks | BRC',
+    desc: 'Factory-direct 30/30 (3030) spring brake chambers in standard & long stroke (2.5" & 3.0") for semi trucks and trailers. Direct Bendix, Haldex & Meritor OEM replacements.',
+    name: '30/30 (3030) Air Brake Chambers',
     seoText: (
       <>
-        <SectionHeader title="Understanding 30/30 Air Brake Chambers" badge="Overview" align="left" accentColor="amber" className="!mb-6" />
-        <p className="mb-4">The 30/30 air brake chamber is the most widely utilized heavy-duty air brake component in the commercial semi truck industry. Designed to provide both service braking and emergency/parking brake functionality, the "30/30" designation refers to the effective square inches of the diaphragm area in both the service and parking chambers.</p>
-        <p>BRC's aftermarket 30/30 chambers are engineered with 8-gauge steel housings and nylon-reinforced EPDM diaphragms, serving as direct drop-in replacements for major OEM brands like Bendix, Meritor, and Haldex. Ideal for Class 8 linehaul, regional delivery, and severe-duty vocational applications.</p>
+        <SectionHeader title="Understanding 30/30 (3030) Air Brake Chambers" badge="Overview" align="left" accentColor="amber" className="!mb-6" />
+        <p className="mb-4">The Type 30/30 air brake chamber (commonly searched as a 3030 brake chamber) is the most widely utilized heavy-duty spring brake component on commercial semi trucks and trailers. Designed to provide both service braking and emergency/parking brake functionality, the &quot;30/30&quot; designation refers to the 30 sq. in. effective diaphragm area in both the service and parking sections.</p>
+        <p>Available in standard (short-stroke, 2.5&quot;) and long-stroke (3.0&quot;) versions, BRC&apos;s aftermarket 30/30 (3030) trailer and truck brake chambers are engineered with 8-gauge steel housings and nylon-reinforced EPDM diaphragms as direct drop-in replacements for Bendix, Meritor, and Haldex.</p>
       </>
     )
   },
   '24-30-24-24-spring-brakes': {
     title: '24/30 & 24/24 Spring Brakes | Wholesale | BRC',
-    desc: 'Factory-direct 24/30 & 24/24 spring brakes. OEM replacements for heavy-duty commercial trucks.',
+    desc: 'Factory-direct 24/30 and 24/24 combination spring brake chambers for commercial semi trucks and trailers, built as direct OEM replacements.',
     name: '24/30 & 24/24 Spring Brakes',
     seoText: (
       <>
@@ -35,7 +35,7 @@ export const SPRING_BRAKES_META: Record<string, CategoryMetaItem> = {
   },
   '20-24-spring-brake-chambers': {
     title: '20/24 Spring Brake Chambers | Wholesale | BRC',
-    desc: 'Wholesale 20/24 spring brake chambers. OEM direct replacements.',
+    desc: 'Wholesale Type 20/24 spring brake chambers for medium-duty trucks and specialty trailers. Direct drop-in OEM replacements in stock.',
     name: '20/24 Spring Brake Chambers',
     seoText: (
       <>
@@ -47,7 +47,7 @@ export const SPRING_BRAKES_META: Record<string, CategoryMetaItem> = {
   },
   'type-30-30-piggyback-kits': {
     title: 'Type 30/30 Piggyback Kits | Wholesale | BRC',
-    desc: 'Type 30/30 Piggyback Kits for spring brake chamber repair.',
+    desc: 'Pre-caged Type 30/30 piggyback kits for fast spring brake chamber repair, supplied with center section and hardware for fleet maintenance.',
     name: 'Type 30/30 Piggyback Kits',
     seoText: (
       <>
@@ -59,7 +59,7 @@ export const SPRING_BRAKES_META: Record<string, CategoryMetaItem> = {
   },
   '36-36-spring-brakes': {
     title: 'Type 36/36 Spring Brakes | Wholesale | BRC',
-    desc: 'Heavy-duty 36/36 spring brakes for severe-duty and off-highway commercial vehicles.',
+    desc: 'Heavy-duty Type 36/36 spring brake chambers with reinforced 8-gauge housings for severe-duty refuse, mining, and off-highway trucks.',
     name: 'Type 36/36 Spring Brakes',
     seoText: (
       <>
@@ -71,7 +71,7 @@ export const SPRING_BRAKES_META: Record<string, CategoryMetaItem> = {
   },
   '30-28-spring-brakes': {
     title: 'Type 30/28 Spring Brakes | Wholesale | BRC',
-    desc: 'Type 30/28 spring brake chambers. Specialized OEM replacements for transit and vocational fleets.',
+    desc: 'Type 30/28 combination spring brake chambers built to exact OEM force curves and dimensions for transit buses and vocational fleets.',
     name: 'Type 30/28 Spring Brakes',
     seoText: (
       <>
@@ -86,7 +86,7 @@ export const SPRING_BRAKES_META: Record<string, CategoryMetaItem> = {
 export const SERVICE_CHAMBERS_META: Record<string, CategoryMetaItem> = {
   'type-20-steer-axle-brake-chambers': {
     title: 'Type 20 Steer Axle Brake Chambers | Wholesale | BRC',
-    desc: 'Factory-direct Type 20 steer axle brake chambers. OEM replacements.',
+    desc: 'Factory-direct Type 20 steer axle service brake chambers with 8-gauge housings. Direct OEM replacements for Bendix, Haldex & Meritor.',
     name: 'Type 20 Steer Axle Brake Chambers',
     seoText: (
       <>
@@ -98,7 +98,7 @@ export const SERVICE_CHAMBERS_META: Record<string, CategoryMetaItem> = {
   },
   'type-30-service-chambers': {
     title: 'Type 30 Service Chambers | Wholesale | BRC',
-    desc: 'Wholesale Type 30 Service Chambers. Direct factory pricing on heavy duty air brake chambers.',
+    desc: 'Wholesale Type 30 service brake chambers for Class 8 drive and trailer axles with precision-machined pushrods and factory-direct pricing.',
     name: 'Type 30 Service Chambers',
     seoText: (
       <>
@@ -109,20 +109,20 @@ export const SERVICE_CHAMBERS_META: Record<string, CategoryMetaItem> = {
     )
   },
   'type-12-16-24-service-chambers': {
-    title: 'Type 12, 16 & 24 Service Chambers | Wholesale | BRC',
-    desc: 'Type 12, 16 & 24 service chambers for specialized commercial air brake applications.',
-    name: 'Type 12, 16 & 24 Service Chambers',
+    title: 'Type 12, 16 & Type 24 Service Brake Chambers | BRC',
+    desc: 'Factory-direct Type 24, Type 16, and Type 12 service brake chambers in standard and long stroke for medium-duty trucks, steer axles & trailers.',
+    name: 'Type 12, 16 & Type 24 Service Brake Chambers',
     seoText: (
       <>
-        <SectionHeader title="Type 12, 16, and 24 Service Chambers" badge="Overview" align="left" accentColor="amber" className="!mb-6" />
-        <p className="mb-4">Not all vehicles require the massive clamping force of a Type 30. For medium-duty trucks, specialized transit buses, and lightweight trailers, Type 12, 16, and 24 service chambers provide the scaled-down braking force required to maintain safe stopping distances without wheel lockup.</p>
-        <p>BRC manufactures the full spectrum of service chamber sizes, guaranteeing that fleet managers have access to exact OEM-equivalent replacements for every axle configuration in their fleet.</p>
+        <SectionHeader title="Type 24, Type 16 & Type 12 Service Brake Chambers" badge="Overview" align="left" accentColor="amber" className="!mb-6" />
+        <p className="mb-4">Type 24 brake chambers (alongside compact Type 12 and Type 16 service brake chambers) deliver calibrated single-diaphragm braking force for medium-duty trucks, semi-truck front axles, transit buses, and lightweight trailers where a Type 30 chamber is oversized.</p>
+        <p>Offered in standard (short-stroke) and long-stroke travel ratings with rugged 8-gauge housings, BRC&apos;s Type 24, Type 16, and Type 12 service brake chambers provide exact OEM-equivalent fitment for mixed commercial fleets.</p>
       </>
     )
   },
   'welded-clevis-brake-chambers': {
     title: 'Welded Clevis Brake Chambers | Wholesale | BRC',
-    desc: 'Welded clevis brake chambers for rapid installation. Factory direct pricing.',
+    desc: 'Robotic welded clevis brake chambers pre-aligned for rapid slack adjuster installation, zero pushrod cutting, and factory-direct fleet pricing.',
     name: 'Welded Clevis Brake Chambers',
     seoText: (
       <>
@@ -134,7 +134,7 @@ export const SERVICE_CHAMBERS_META: Record<string, CategoryMetaItem> = {
   },
   'type-36-service-chambers': {
     title: 'Type 36 Service Chambers | Wholesale | BRC',
-    desc: 'Heavy-duty Type 36 service chambers for maximum braking force.',
+    desc: 'Heavy-duty Type 36 service brake chambers with 36 sq. in. effective diaphragm area for maximum stopping force on off-highway & heavy haulers.',
     name: 'Type 36 Service Chambers',
     seoText: (
       <>
@@ -155,7 +155,7 @@ SERVICE_CHAMBERS_META['type-36-service-brake-chambers'] = SERVICE_CHAMBERS_META[
 export const CHAMBER_PARTS_KITS_META: Record<string, CategoryMetaItem> = {
   'air-brake-chamber-rebuild-kits': {
     title: 'Air Brake Chamber Rebuild Kits | Wholesale | BRC',
-    desc: 'Complete air brake chamber rebuild kits and hardware for spring and service brake chambers.',
+    desc: 'Complete air brake chamber rebuild kits with diaphragms, center seals, clevises, pins, and mounting hardware for spring and service chambers.',
     name: 'Air Brake Chamber Rebuild Kits',
     seoText: (
       <>
@@ -167,7 +167,7 @@ export const CHAMBER_PARTS_KITS_META: Record<string, CategoryMetaItem> = {
   },
   'brake-chamber-diaphragms': {
     title: 'Brake Chamber Diaphragms | Wholesale | BRC',
-    desc: 'Heavy-duty rubber diaphragms for Type 30, Type 24, and Type 20 brake chambers. High temperature resistant.',
+    desc: 'Nylon-reinforced EPDM rubber diaphragms for Type 30, Type 24, Type 20 & Type 16 brake chambers rated from -40°F to +200°F.',
     name: 'Brake Chamber Diaphragms',
     seoText: (
       <>
@@ -179,7 +179,7 @@ export const CHAMBER_PARTS_KITS_META: Record<string, CategoryMetaItem> = {
   },
   'clevis-pins-slack-adjuster-hardware': {
     title: 'Clevis Pins & Slack Adjuster Hardware | Wholesale | BRC',
-    desc: 'Replacement clevises, pins, and cotter pins for heavy duty brake chambers.',
+    desc: 'Precision-machined 5/8"-18 threaded clevises, hardened steel clevis pins, and cotter pins for heavy-duty commercial brake chambers.',
     name: 'Clevis Pins & Slack Adjuster Hardware',
     seoText: (
       <>
@@ -191,7 +191,7 @@ export const CHAMBER_PARTS_KITS_META: Record<string, CategoryMetaItem> = {
   },
   'brake-chamber-caging-bolts-tools': {
     title: 'Brake Chamber Caging Bolts & Tools | Wholesale | BRC',
-    desc: 'Standard and long caging bolts for spring brake release. Corrosion-resistant hardened steel.',
+    desc: 'Standard and long-stroke forged hardened steel caging bolts and release tools, zinc-plated for corrosion resistance on spring brakes.',
     name: 'Brake Chamber Caging Bolts & Tools',
     seoText: (
       <>
@@ -203,7 +203,7 @@ export const CHAMBER_PARTS_KITS_META: Record<string, CategoryMetaItem> = {
   },
   'brake-chamber-clamp-bands': {
     title: 'Brake Chamber Clamp Bands | Wholesale | BRC',
-    desc: 'Heavy-duty clamp bands and v-bands for commercial air brake chambers.',
+    desc: 'Heavy-duty coated and stainless steel clamp bands and V-bands for Type 30, Type 24 & Type 20 commercial air brake chambers.',
     name: 'Brake Chamber Clamp Bands',
     seoText: (
       <>
@@ -215,7 +215,7 @@ export const CHAMBER_PARTS_KITS_META: Record<string, CategoryMetaItem> = {
   },
   'automatic-manual-slack-adjusters': {
     title: 'Automatic & Manual Slack Adjusters | Wholesale | BRC',
-    desc: 'Automatic (ASA) and manual slack adjusters for commercial vehicle foundation brakes.',
+    desc: 'Heavy-duty automatic (ASA) and manual slack adjusters compatible with Meritor, Haldex, Bendix & Gunite commercial foundation brakes.',
     name: 'Automatic & Manual Slack Adjusters',
     seoText: (
       <>
@@ -230,7 +230,7 @@ export const CHAMBER_PARTS_KITS_META: Record<string, CategoryMetaItem> = {
 export const AIR_DISC_ACTUATORS_META: Record<string, CategoryMetaItem> = {
   'type-16-18-adb-actuators': {
     title: 'Type 16 & 18 ADB Actuators | Wholesale | BRC',
-    desc: 'Type 16 & 18 air disc brake actuators. Factory direct wholesale pricing for heavy-duty disc brakes.',
+    desc: 'Type 16 and 18/24 air disc brake (ADB) actuators compatible with Bendix, WABCO & Knorr-Bremse calipers at factory-direct pricing.',
     name: 'Type 16 & 18 ADB Actuators',
     seoText: (
       <>
@@ -242,7 +242,7 @@ export const AIR_DISC_ACTUATORS_META: Record<string, CategoryMetaItem> = {
   },
   'type-20-24-air-disc-brake-actuator': {
     title: 'Type 20/24 Air Disc Actuators | Wholesale | BRC',
-    desc: 'Type 20/24 spring brake actuators for air disc brakes. Factory direct.',
+    desc: 'Type 20/24 spring brake air disc brake (ADB) actuators packed with high-temp grease as direct OEM interchanges for Class 8 tractors.',
     name: 'Type 20/24 Air Disc Actuators',
     seoText: (
       <>
@@ -254,7 +254,7 @@ export const AIR_DISC_ACTUATORS_META: Record<string, CategoryMetaItem> = {
   },
   'type-24-24-adb-chambers': {
     title: 'Type 24/24 ADB Chambers | Wholesale | BRC',
-    desc: 'Type 24/24 heavy duty spring brake actuators for air disc brakes.',
+    desc: 'Type 24/24 heavy-duty spring brake air disc brake actuators 1M-cycle tested for severe-duty haulers, logging trucks & heavy trailers.',
     name: 'Type 24/24 ADB Chambers',
     seoText: (
       <>
@@ -266,7 +266,7 @@ export const AIR_DISC_ACTUATORS_META: Record<string, CategoryMetaItem> = {
   },
   'type-24-30-air-disc-brake-actuators': {
     title: 'Type 24/30 Air Disc Brake Actuators | Wholesale | BRC',
-    desc: 'Type 24/30 heavy duty spring brake actuators for air disc brakes. Factory direct wholesale.',
+    desc: 'Type 24/30 heavy-duty spring brake air disc actuators engineered for maximum rear axle clamping force at factory-direct pricing.',
     name: 'Type 24/30 Air Disc Brake Actuators',
     seoText: (
       <>

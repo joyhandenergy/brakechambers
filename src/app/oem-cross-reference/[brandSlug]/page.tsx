@@ -3,8 +3,9 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import Script from 'next/script';
 import { getProducts } from '@/sanity/queries';
+import { buildPageMetadata } from '@/lib/seo';
+import { doesOemBrandMatchSlug, matchBrandChambers, normalizeBrandToken } from '@/lib/oemBrandMatching';
 import ProductListCard from '@/features/products/components/ProductListCard';
 import AccessoryListCard from '@/features/products/product-detail/AccessoryListCard';
 import OEMCrossReferenceCard from '@/features/oem/components/OEMCrossReferenceCard';
@@ -44,14 +45,22 @@ const OEM_BRANDS: Record<string, { name: string, type: string, desc: string }> =
   'daf': { name: 'DAF', type: 'truck', desc: 'Direct aftermarket replacements for DAF truck air brake chambers.' },
   'iveco': { name: 'Iveco', type: 'truck', desc: 'Direct aftermarket replacements for Iveco truck air brake chambers.' },
 
-  // Asian Truck Manufacturers
+  // Asian & Commercial Truck Manufacturers
   'isuzu': { name: 'Isuzu', type: 'truck', desc: 'Direct aftermarket replacements for Isuzu truck air brake chambers.' },
   'hino': { name: 'Hino', type: 'truck', desc: 'Direct aftermarket replacements for Hino truck air brake chambers.' },
-  'fuso': { name: 'Fuso', type: 'truck', desc: 'Direct aftermarket replacements for Fuso truck air brake chambers.' },
+  'hino-isuzu': { name: 'Hino / Isuzu', type: 'truck', desc: 'Direct aftermarket replacements for Hino and Isuzu commercial truck air brake chambers.' },
+  'fuso': { name: 'Fuso', type: 'truck', desc: 'Direct aftermarket replacements for Mitsubishi Fuso truck air brake chambers.' },
+  'mitsubishi-fuso': { name: 'Mitsubishi Fuso', type: 'truck', desc: 'Direct aftermarket replacements for Mitsubishi Fuso truck air brake chambers.' },
+  'nissan': { name: 'Nissan', type: 'truck', desc: 'Direct aftermarket replacements for Nissan commercial truck air brake chambers.' },
+  'nissan-ud': { name: 'Nissan UD', type: 'truck', desc: 'Direct aftermarket replacements for Nissan UD diesel truck air brake chambers.' },
+  'kamaz': { name: 'Kamaz', type: 'truck', desc: 'Direct aftermarket replacements for Kamaz commercial air brake chambers.' },
+  'tayo-bc': { name: 'Tayo-BC', type: 'truck', desc: 'Direct aftermarket replacements for Tayo-BC commercial brake chambers.' },
   'dongfeng': { name: 'Dongfeng', type: 'truck', desc: 'Direct aftermarket replacements for Dongfeng truck air brake chambers.' },
   'tata': { name: 'Tata', type: 'truck', desc: 'Direct aftermarket replacements for Tata truck air brake chambers.' },
 
-  // Axle & Suspension
+  // Axle, Suspension & Trailer Systems
+  'bpw': { name: 'BPW', type: 'axle', desc: 'Direct aftermarket replacements for BPW trailer axle air brake chambers.' },
+  'kenno': { name: 'KENNO', type: 'brand', desc: 'Direct aftermarket replacements for KENNO boss-mounted brake chambers.' },
   'hendrickson': { name: 'Hendrickson', type: 'axle', desc: 'Direct aftermarket replacements for Hendrickson axle and suspension air brake chambers.' },
   'saf-holland': { name: 'SAF-Holland', type: 'axle', desc: 'Direct aftermarket replacements for SAF-Holland axle and suspension air brake chambers.' },
   'dana': { name: 'Dana', type: 'axle', desc: 'Direct aftermarket replacements for Dana axle air brake chambers.' },
@@ -87,30 +96,34 @@ export async function generateMetadata(
   }
 
   const titlePrefix = categoryNameForSeo ? `${brandInfo.name} ${categoryNameForSeo}` : `${brandInfo.name} Brake Chamber`;
+  const shortBrand = brandInfo.name
+    .replace('Mercedes-Benz Trucks', 'Mercedes')
+    .replace('Mitsubishi Fuso', 'Fuso')
+    .replace('SORL Auto Parts', 'SORL');
+  const shortCategory = categoryNameForSeo
+    .replace('Air Disc Brake Actuators', 'ADB Actuators')
+    .replace('Spring Brake Chambers', 'Spring Brakes')
+    .replace('Service Brake Chambers', 'Service Chambers');
+  const titleCandidates = [
+    `${titlePrefix} Cross Reference & Replacements | BRC`,
+    `${titlePrefix.replace('Air Disc Brake Actuators', 'ADB Actuators')} Cross Reference | BRC`,
+    categoryNameForSeo
+      ? `${shortBrand} ${shortCategory} Cross Reference | BRC`
+      : `${shortBrand} Brake Chamber Cross Reference | BRC`,
+    categoryNameForSeo
+      ? `${shortBrand} ${shortCategory} | BRC`
+      : `${shortBrand} Brake Chambers | BRC`,
+  ];
+  const resolvedTitle = titleCandidates.find((t) => t.length <= 60) || titleCandidates[titleCandidates.length - 1];
 
-  return {
-    title: `${titlePrefix} Cross Reference & Replacements | BRC`,
-    description: `Find exact aftermarket equivalents for ${brandInfo.name} ${categoryNameForSeo ? categoryNameForSeo.toLowerCase() : 'air brake chambers'}. View cross-reference data, interchange part numbers, and factory-direct pricing.`,
+  return buildPageMetadata({
+    title: resolvedTitle,
+    description: `Find exact aftermarket equivalents for ${brandInfo.name} ${categoryNameForSeo ? categoryNameForSeo.toLowerCase() : 'air brake chambers'}. View cross-reference data & factory-direct pricing.`,
+    path: `/oem-cross-reference/${originalSlug}`,
     keywords: [`${brandInfo.name} ${categoryNameForSeo || 'Brake Chambers'}`, `${brandInfo.name} Cross Reference`, `${brandInfo.name} Interchange`, 'Direct Replacement', 'Aftermarket Air Brakes', 'Wholesale'],
-    alternates: {
-      canonical: `https://www.brakechambers.com/oem-cross-reference/${originalSlug}`
-    },
-    openGraph: {
-      title: `${titlePrefix} Cross Reference & Replacements | BRC`,
-      description: `Find exact aftermarket equivalents for ${brandInfo.name} ${categoryNameForSeo ? categoryNameForSeo.toLowerCase() : 'air brake chambers'}. View cross-reference data, interchange part numbers, and factory-direct pricing.`,
-      url: `https://www.brakechambers.com/oem-cross-reference/${originalSlug}`,
-      siteName: 'BRC Brake Chambers',
-      images: [
-        {
-          url: 'https://www.brakechambers.com/images/logo-brc.png',
-          width: 800,
-          height: 800,
-          alt: `${brandInfo.name} Brake Chamber Cross Reference`,
-        },
-      ],
-      type: 'website',
-    }
-  };
+    image: '/images/pageheaders/brc_crossreference.jpg',
+    imageAlt: `${brandInfo.name} Brake Chamber Cross Reference`,
+  });
 }
 
 export default async function OEMBrandPage(
@@ -148,27 +161,7 @@ export default async function OEMBrandPage(
   }
 
   const normalizedBrandName = brandInfo.name.toLowerCase();
-
-  let matchingChambers = BRAKE_CHAMBERS.filter(c => {
-    // Exact match for the brand slug
-    if (c.brandSlug === brandSlug) return true;
-
-    // Check cross references
-    const hasCross = c.crossReferenceBrands?.some(b => b.toLowerCase().includes(normalizedBrandName) || normalizedBrandName.includes(b.toLowerCase()));
-
-    // Check OEM part numbers
-    const hasPartNum = c.oemPartNumbers?.some(p => p.brand.toLowerCase().includes(normalizedBrandName) || normalizedBrandName.includes(p.brand.toLowerCase()));
-
-    // For Truck/Axle applications, check descriptions or compatibility fields if they exist
-    // Currently doing a broad text search in the description as a fallback
-    const hasDescMatch = c.description?.toLowerCase().includes(normalizedBrandName);
-
-    return hasCross || hasPartNum || hasDescMatch;
-  });
-
-  if (categoryFilter) {
-    matchingChambers = matchingChambers.filter(c => c.category === categoryFilter);
-  }
+  const matchingChambers = matchBrandChambers(BRAKE_CHAMBERS, brandSlug, brandInfo.name, categoryFilter);
 
   const matchingAccessories = categoryFilter ? [] : BRAKE_CHAMBERS.filter(c => c.category === 'Parts & Kits' && (
     c.brandSlug === brandSlug ||
@@ -176,18 +169,31 @@ export default async function OEMBrandPage(
     c.description?.toLowerCase().includes(normalizedBrandName)
   ));
 
-  // Extract unique dedicated OEM part numbers for this brand to link to their SEO pages
-  const uniqueOEMParts = new Map<string, { partNumber: string, categoryPath: string }>();
+  // Extract unique dedicated OEM part numbers matching this brand (including aliases like zf-wabco -> wabco)
+  const uniqueOEMParts = new Map<string, { partNumber: string; categoryPath: string; canonicalBrandSlug: string }>();
   BRAKE_CHAMBERS.forEach(c => {
     if (categoryFilter && c.category !== categoryFilter) return;
 
     if (c.oemPartNumbers) {
       c.oemPartNumbers.forEach(oem => {
-        const oBrandSlug = oem.brand.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        if (oBrandSlug === brandSlug) {
-          const oPartSlug = oem.partNumber.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-          const categoryPath = c.category === 'Spring Brake' ? 'spring-brake-chambers' : c.category === 'Service Brake' ? 'service-brake-chambers' : 'air-disc-brake-actuators';
-          uniqueOEMParts.set(oPartSlug, { partNumber: oem.partNumber, categoryPath });
+        if (doesOemBrandMatchSlug(oem.brand, brandSlug)) {
+          const rawBrandSlug = normalizeBrandToken(oem.brand || 'oem-interchange');
+          const canonicalBrandSlug = (rawBrandSlug === 'generic-unbranded' || !rawBrandSlug) ? 'oem-interchange' : rawBrandSlug;
+          const oPartSlug = normalizeBrandToken(oem.partNumber);
+          const categoryPath = c.category === 'Spring Brake'
+            ? 'spring-brake-chambers'
+            : c.category === 'Service Brake'
+              ? 'service-brake-chambers'
+              : c.category === 'Parts & Kits'
+                ? 'parts-and-kits'
+                : 'air-disc-brake-actuators';
+          if (oPartSlug) {
+            uniqueOEMParts.set(`${canonicalBrandSlug}:${oPartSlug}`, {
+              partNumber: oem.partNumber,
+              categoryPath,
+              canonicalBrandSlug,
+            });
+          }
         }
       });
     }
@@ -276,15 +282,39 @@ export default async function OEMBrandPage(
                 Top Replacements for <span className="text-amber-500">{brandInfo.name}</span>
               </h2>
               <p className="text-slate-500 mt-2">Showing direct aftermarket equivalents with identical specifications.</p>
+              {!categoryFilter && (() => {
+                const subCats = [
+                  { category: 'Spring Brake', suffix: '-spring-brake-chambers', label: 'Spring Brakes' },
+                  { category: 'Service Brake', suffix: '-service-brake-chambers', label: 'Service Chambers' },
+                  { category: 'Air Disc Actuator', suffix: '-air-disc-brake-actuators', label: 'Air Disc Actuators' },
+                ].filter((sc) =>
+                  matchBrandChambers(BRAKE_CHAMBERS, brandSlug, brandInfo.name, sc.category).length > 0 ||
+                  BRAKE_CHAMBERS.some((c) => c.category === sc.category && c.oemPartNumbers?.some((oem: any) => doesOemBrandMatchSlug(oem.brand, brandSlug)))
+                );
+                if (subCats.length === 0) return null;
+                return (
+                  <div className="flex flex-wrap gap-2 mt-4">
+                    {subCats.map((sc) => (
+                      <Link
+                        key={sc.suffix}
+                        href={`/oem-cross-reference/${brandSlug}${sc.suffix}`}
+                        className="px-3.5 py-1.5 rounded-full bg-white border border-slate-200 hover:border-amber-400 hover:text-amber-600 text-xs font-bold text-navy-900 transition-colors shadow-sm"
+                      >
+                        {brandInfo.name} {sc.label}
+                      </Link>
+                    ))}
+                  </div>
+                );
+              })()}
             </div>
 
             {matchingChambers.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-12">
-                {matchingChambers.slice(0, 4).map(chamber => (
+                {matchingChambers.slice(0, 8).map(chamber => (
                   <OEMCrossReferenceCard
                     key={chamber.slug}
                     product={chamber}
-                    categoryPath={chamber.category === 'Spring Brake' ? 'spring-brake-chambers' : chamber.category === 'Service Brake' ? 'service-brake-chambers' : 'air-disc-brake-actuators'}
+                    categoryPath={chamber.category === 'Spring Brake' ? 'spring-brake-chambers' : chamber.category === 'Service Brake' ? 'service-brake-chambers' : chamber.category === 'Parts & Kits' ? 'parts-and-kits' : 'air-disc-brake-actuators'}
                     brandSlug={brandSlug}
                   />
                 ))}
@@ -296,13 +326,22 @@ export default async function OEMBrandPage(
               </div>
             )}
 
-            {matchingChambers.length > 4 && (
-              <div className="text-center mb-12">
-                <Link href={`/${categoryFilter === 'Service Brake' ? 'service-brake-chambers' : categoryFilter === 'Air Disc Actuator' ? 'air-disc-brake-actuators' : 'spring-brake-chambers'}?brand=${normalizedBrandName}`} className="inline-flex items-center font-bold text-navy-600 hover:text-[#FFB000] transition-colors">
-                  View all {matchingChambers.length} compatible chambers <ChevronRight className="w-4 h-4 ml-1" />
-                </Link>
-              </div>
-            )}
+            {matchingChambers.length > 8 && (() => {
+              const targetPath = categoryFilter
+                ? (categoryFilter === 'Service Brake'
+                    ? 'service-brake-chambers'
+                    : categoryFilter === 'Air Disc Actuator'
+                      ? 'air-disc-brake-actuators'
+                      : 'spring-brake-chambers')
+                : 'products';
+              return (
+                <div className="text-center mb-12">
+                  <Link href={`/${targetPath}?brand=${encodeURIComponent(brandInfo.name)}`} className="inline-flex items-center font-bold text-navy-600 hover:text-[#FFB000] transition-colors">
+                    View all {matchingChambers.length} compatible chambers <ChevronRight className="w-4 h-4 ml-1" />
+                  </Link>
+                </div>
+              );
+            })()}
 
             {oemPartLinks.length > 0 && (
               <>
@@ -313,16 +352,19 @@ export default async function OEMBrandPage(
                   <p className="text-slate-500 mt-2 text-sm">Select a specific OEM part number to view its direct BRC equivalent.</p>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6 gap-4 mb-12">
-                  {oemPartLinks.map(([partSlug, partData]) => (
-                    <Link
-                      key={partSlug}
-                      href={`/oem-cross-reference/${brandSlug}/${partSlug}`}
-                      className="bg-white border border-slate-200 hover:border-amber-400 hover:shadow-md p-4 rounded-xl text-center transition-all group"
-                    >
-                      <div className="font-mono font-bold text-navy-900 group-hover:text-amber-600">{partData.partNumber}</div>
-                      <div className="text-xs text-slate-500 mt-1">View Replacement</div>
-                    </Link>
-                  ))}
+                  {oemPartLinks.map(([partKey, partData]) => {
+                    const partSlug = normalizeBrandToken(partData.partNumber);
+                    return (
+                      <Link
+                        key={partKey}
+                        href={`/oem-cross-reference/${partData.canonicalBrandSlug}/${partSlug}`}
+                        className="bg-white border border-slate-200 hover:border-amber-400 hover:shadow-md p-4 rounded-xl text-center transition-all group"
+                      >
+                        <div className="font-mono font-bold text-navy-900 group-hover:text-amber-600">{partData.partNumber}</div>
+                        <div className="text-xs text-slate-500 mt-1">View Replacement</div>
+                      </Link>
+                    );
+                  })}
                 </div>
               </>
             )}
@@ -396,7 +438,7 @@ export default async function OEMBrandPage(
         <CrossReferenceMarquee filterBrand={brandInfo.name} />
 
         {/* JSON-LD Schema */}
-        <Script id={`brand-hub-${originalSlug}-schema`} type="application/ld+json" dangerouslySetInnerHTML={{
+        <script type="application/ld+json" dangerouslySetInnerHTML={{
           __html: JSON.stringify([
             {
               "@context": "https://schema.org",

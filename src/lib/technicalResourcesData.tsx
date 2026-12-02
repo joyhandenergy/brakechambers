@@ -3,33 +3,33 @@ import { ShieldCheck, Ruler, FileText, Wrench, ShieldAlert } from 'lucide-react'
 
 export const SEO_DATA: Record<string, { metaTitle: string; metaDescription: string; keywords: string }> = {
   'size-charts': {
-    metaTitle: "Brake Chamber Size Chart - Type 12 Through Type 36 Dimensions | BRC",
-    metaDescription: "Complete brake chamber size and dimension charts. OD, mounting stud centers, push-rod thread, and weight for Type 12 through Type 36. SAE J1469 compliant.",
+    metaTitle: "Brake Chamber Size Chart (Type 12–36 Dimensions) | BRC",
+    metaDescription: "Complete brake chamber size and dimension charts: OD, mounting stud centers, push-rod thread, and weight for Type 12 through Type 36. SAE J1469 compliant.",
     keywords: "brake chamber size chart, brake chamber dimensions, Type 30 brake chamber size, Type 24 brake chamber dimensions, mounting stud centers, pushrod thread size, SAE J1469, spring brake dimensions, service chamber dimensions",
   },
   'stroke-length': {
-    metaTitle: "Brake Chamber Stroke Length Guide - CVSA Limits & Measurement | BRC",
-    metaDescription: "Brake chamber stroke length guide. Covers standard vs. long-stroke, how to measure stroke, CVSA out-of-service limits, and common stroke failure causes.",
-    keywords: "stroke length guide, CVSA readjustment limits, long stroke brake chamber, standard stroke limit, out of service criteria, DOT brake inspection, brake chamber stroke measurement, Type 30 stroke limit",
+    metaTitle: "Long Stroke vs. Short Stroke Brake Chambers Guide | BRC",
+    metaDescription: "Compare long stroke vs. short stroke brake chambers, CVSA readjustment limits, square-port identification & Type 30 / Type 24 stroke specs.",
+    keywords: "long stroke brake chamber, short stroke brake chamber, stroke length guide, CVSA readjustment limits, standard stroke limit, out of service criteria, DOT brake inspection, Type 30 stroke limit, Type 24 stroke limit",
   },
   'installation': {
-    metaTitle: "Brake Chamber Installation Guide - Step-by-Step Procedures | BRC",
-    metaDescription: "Complete brake chamber installation guide. Pre-installation diagnostics, push-rod cutting formulas, torque specs, and safe uncaging procedures. Free PDF download.",
+    metaTitle: "Brake Chamber Installation Guide & Torque Specs | BRC",
+    metaDescription: "Complete brake chamber installation guide covering pre-checks, push-rod cutting formulas, torque specs & safe uncaging steps.",
     keywords: "brake chamber installation, how to install brake chamber, pushrod cutting, clevis installation, air brake installation guide, mounting torque specs, brake chamber replacement, commercial truck brakes",
   },
   'identification': {
-    metaTitle: "Brake Chamber Visual Identification Guide - Size & Stroke | BRC",
-    metaDescription: "Identify brake chamber size and stroke type without a part number. Field-tested methods for clamp band measurement, long-stroke tags, and port casting patterns.",
+    metaTitle: "Brake Chamber Visual ID Guide: Size & Stroke | BRC",
+    metaDescription: "Identify brake chamber size and stroke type without a part number using clamp band measurement, long-stroke tags, and port castings.",
     keywords: "identify brake chamber size, brake chamber identification, long stroke identification, clamp band measurement, brake chamber part number, square port brake chamber, trapezoidal tag",
   },
   'selection-guides': {
-    metaTitle: "Brake Chamber Selection Guide - Choose by Vocation | BRC",
-    metaDescription: "Match the right brake chamber to your fleet's vocation. Linehaul, severe-duty, transit, and heavy haul selection guidance with piggyback vs. assembly comparison.",
+    metaTitle: "Brake Chamber Selection Guide by Fleet Duty | BRC",
+    metaDescription: "Match the right brake chamber to your fleet duty—linehaul, severe-duty, transit & heavy haul—with piggyback vs. full assembly advice.",
     keywords: "brake chamber selection guide, which brake chamber, piggyback vs complete assembly, severe duty brake chamber, transit brake chamber, heavy haul brakes, Type 30/30 selection, commercial brake selection",
   },
   'caging': {
-    metaTitle: "Brake Chamber Caging Procedure - Safe Spring Brake Caging | BRC",
-    metaDescription: "Step-by-step brake chamber caging procedures for spring brakes. When to cage, how to cage, and how to avoid the most common caging injuries. Free PDF.",
+    metaTitle: "Spring Brake Caging Procedure & Safety Guide | BRC",
+    metaDescription: "Step-by-step brake chamber caging procedures for spring brakes: when to cage, proper bolt installation, and how to avoid shop injuries.",
     keywords: "caging spring brake, how to cage brake chamber, spring brake caging procedure, caging bolt procedure, Type 30 spring brake caging, mechanical caging, brake chamber safety",
   },
 };
@@ -99,7 +99,7 @@ export const TECHNICAL_RESOURCES_DATA: Record<string, any> = {
     imageSrc: '/images/brc_brakechamber_aftermarket.jpg',
     title: "Brake Chamber Stroke Length Guide - Limits, Measurement & CVSA Criteria",
     category: 'Specifications & Sizing',
-    description: "Complete guide to brake chamber stroke length. Covers standard vs. long-stroke, how to measure stroke correctly, CVSA out-of-service limits, and how to fix failing brakes before they cause a violation.",
+    description: "Complete guide to long stroke vs. short stroke (standard stroke) brake chamber lengths, how to measure push-rod travel, CVSA out-of-service limits, and troubleshooting.",
     icon: <Ruler className="w-6 h-6 text-emerald-500" aria-hidden="true" />,
     alert: {
       type: 'warning',
@@ -111,8 +111,8 @@ export const TECHNICAL_RESOURCES_DATA: Record<string, any> = {
         title: "Understanding Brake Chamber Stroke Limits and Safety",
         content: "Stroke length determines the operating limit of your brakes. It is the maximum distance the push-rod can travel before the diaphragm bottoms out against the housing. As brake linings wear and drums heat up and expand (brake fade), the required stroke increases. If stroke reaches its maximum limit, the vehicle has zero braking power on that wheel.",
         bullets: [
-          "Standard Stroke Brake Chambers: The traditional chamber design. Suitable for most vocations but requires more frequent manual adjustment checks.",
-          "Long Stroke (LS) Brake Chambers: Provides an additional 0.5 inches (or more) of reserve stroke margin. Mandated on many modern air-ride suspensions and highly recommended for transit and heavy haul duty."
+          "Standard (Short Stroke) Brake Chambers: Commonly searched as short stroke brake chambers, this traditional 2.25\"-2.5\" stroke design fits standard S-cam applications and requires regular adjustment checks.",
+          "Long Stroke (LS) Brake Chambers: Provides an additional 0.5 inches (or more) of reserve stroke margin (up to 3.0\"). Mandated on many modern air-ride suspensions and recommended for heavy-duty semi trucks, trailers, transit, and heavy haul duty."
         ]
       },
       {
@@ -147,7 +147,7 @@ export const TECHNICAL_RESOURCES_DATA: Record<string, any> = {
         content: "Common questions from fleet managers and technicians about brake chamber stroke measurement.",
         faqs: [
           { question: "How do I know if I have a Long Stroke brake chamber?", answer: "Check three indicators: (1) the ID tag under the clamp band bolt - long-stroke tags are trapezoidal, standard tags are round or rectangular; (2) the air ports - long-stroke ports are cast into a raised square or rectangular boss; (3) the rear housing - long-stroke chambers often have \"LONG STROKE\" or \"LS\" stamped on the rear housing." },
-          { question: "Can I replace a standard-stroke chamber with a long-stroke chamber?", answer: "Not on the same axle. Both sides of an axle must use the same stroke type. If you want to upgrade to long-stroke chambers, you must replace all chambers on both sides of the axle and verify your slack adjusters are compatible with long-stroke operation." },
+          { question: "Can I replace a standard (short stroke) chamber with a long-stroke brake chamber?", answer: "Not on a single wheel end. Both sides of an axle must use the same stroke type (either both standard short-stroke or both long-stroke). If you upgrade to long-stroke brake chambers, replace both chambers on the axle and confirm your automatic slack adjusters are compatible with long-stroke operation." },
           { question: "How do I measure brake chamber stroke correctly?", answer: "With the brakes fully applied at 90-100 psi, measure the distance from the chamber face to the centerline of the clevis pin. Compare to the CVSA readjustment limit table above. Use a tape measure or a dedicated stroke indicator tool." },
           { question: "Why does my stroke keep increasing even after I adjust the slack adjuster?", answer: "If stroke keeps increasing after manual adjustment, the automatic slack adjuster is likely faulty. ASAs are designed to self-adjust - if it isn't working, manual adjustment only masks the problem. Replace the ASA." },
           { question: "What happens if I drive with stroke out of adjustment?", answer: "If the push-rod cannot travel far enough, the brake will not fully apply. You lose braking power on that wheel, the vehicle pulls to one side, and stopping distance increases dramatically. This is a serious safety issue and an immediate DOT violation." },

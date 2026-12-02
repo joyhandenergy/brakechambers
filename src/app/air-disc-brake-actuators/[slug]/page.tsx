@@ -4,6 +4,9 @@ import type { Metadata } from 'next';
 import { getProducts, getPageSeo } from '@/sanity/queries';
 import { AIR_DISC_ACTUATORS_META } from '@/lib/categoryMeta';
 import { findProductBySlug, getAllSlugsForProduct } from '@/lib/slugMapping';
+import { buildPageMetadata } from '@/lib/seo';
+import { filterProductsBySearchParams, filterSubCategoryProducts } from '@/lib/listingFilters';
+import { paginateItems, parsePageParam, PRODUCT_PAGE_SIZE, type RawSearchParams } from '@/lib/pagination';
 import ProductListingLayout from '@/features/products/components/ProductListingLayout';
 import ProductDetailLayout from '@/features/products/product-detail/ProductDetailLayout';
 
@@ -22,51 +25,43 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata(
-  props: { params: Promise<{ slug: string }> }
+  props: { params: Promise<{ slug: string }>; searchParams?: Promise<RawSearchParams> }
 ): Promise<Metadata> {
   const BRAKE_CHAMBERS = await getProducts();
   const params = await props.params;
+  const searchParams = props.searchParams ? await props.searchParams : undefined;
   const { slug } = params;
   
   const pageSeo = await getPageSeo(`/air-disc-brake-actuators/${slug}`);
   const meta = AIR_DISC_ACTUATORS_META[slug];
   if (meta || pageSeo) {
+    const subProducts = filterSubCategoryProducts(BRAKE_CHAMBERS, 'air-disc-brake-actuators', slug);
+    const filtered = filterProductsBySearchParams(subProducts, searchParams);
+    const { currentPage } = paginateItems(filtered, parsePageParam(searchParams), PRODUCT_PAGE_SIZE);
     const title = pageSeo?.title || meta?.title || `${slug} | BRC`;
-    const description = pageSeo?.description || meta?.desc;
-    return {
+    const description = pageSeo?.description || meta?.desc || 'Factory-direct air disc brake actuators.';
+    return buildPageMetadata({
       title,
       description,
+      path: `/air-disc-brake-actuators/${slug}`,
       keywords: pageSeo?.keywords?.length ? pageSeo.keywords : [meta?.name || slug, 'Air Disc Brakes', 'ADB Actuators', 'Commercial Air Brakes'],
-      alternates: {
-        canonical: `https://www.brakechambers.com/air-disc-brake-actuators/${slug}`,
-      },
-      openGraph: {
-        title,
-        description,
-        url: `https://www.brakechambers.com/air-disc-brake-actuators/${slug}`,
-        type: 'website',
-      },
-    };
+      image: '/images/products/brc-commercial-air-disc-brake-actuators.jpg',
+      page: currentPage,
+      queryParams: searchParams,
+    });
   }
 
   const product = findProductBySlug(BRAKE_CHAMBERS, slug, 'Air Disc Actuator');
   if (product) {
     const title = product.seo?.metaTitle || `${product.name} | BRC Manufacturer`;
     const description = product.seo?.metaDescription || `Wholesale ${product.name}. Factory direct pricing.`;
-    return {
+    return buildPageMetadata({
       title,
       description,
-      keywords: product.seo?.keywords,
-      alternates: {
-        canonical: `https://www.brakechambers.com/air-disc-brake-actuators/${product.slug}`,
-      },
-      openGraph: {
-        title,
-        description,
-        url: `https://www.brakechambers.com/air-disc-brake-actuators/${product.slug}`,
-        type: 'website',
-      },
-    };
+      path: `/air-disc-brake-actuators/${product.slug}`,
+      keywords: product.seo?.keywords || [product.type, product.name, 'Air Disc Brake Actuator', 'BRC'],
+      image: product.galleryUrls?.[0] || product.imageUrl || '/images/products/brc-commercial-air-disc-brake-actuators.jpg',
+    });
   }
 
   return { title: 'Not Found' };
@@ -86,18 +81,7 @@ export default async function AirDiscActuatorsSlugPage(
   // 1. Is it a Sub-Category?
   const meta = AIR_DISC_ACTUATORS_META[slug];
   if (meta) {
-    let products = BRAKE_CHAMBERS.filter(c => c.category === 'Air Disc Actuator');
-    
-    // Apply strict category filtering
-    if (slug.includes('16-18')) {
-      products = products.filter(c => c.type.includes('Type 16') || c.type.includes('Type 18'));
-    } else if (slug.includes('20-24')) {
-      products = products.filter(c => c.type.includes('Type 20/24'));
-    } else if (slug.includes('24-24')) {
-      products = products.filter(c => c.type.includes('Type 24/24'));
-    } else if (slug.includes('24-30')) {
-      products = products.filter(c => c.type.includes('Type 24/30'));
-    }
+    const products = filterSubCategoryProducts(BRAKE_CHAMBERS, 'air-disc-brake-actuators', slug);
 
     return (
       <ProductListingLayout
@@ -105,6 +89,7 @@ export default async function AirDiscActuatorsSlugPage(
         description={meta.desc}
         badge="Sub-Category"
         baseCategory="air-disc-brake-actuators"
+        basePath={`/air-disc-brake-actuators/${slug}`}
         products={products}
         searchParams={searchParams}
         seoText={meta.seoText}

@@ -1,7 +1,9 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import Script from 'next/script';
 import { getProducts, getPageSeo } from '@/sanity/queries';
+import { buildPageMetadata } from '@/lib/seo';
+import { filterProductsBySearchParams } from '@/lib/listingFilters';
+import { paginateItems, parsePageParam, PRODUCT_PAGE_SIZE, type RawSearchParams } from '@/lib/pagination';
 import ProductListingLayout from '@/features/products/components/ProductListingLayout';
 import GlobalFAQAccordion from '@/components/ui/GlobalFAQAccordion';
 import SectionHeader from '@/components/ui/SectionHeader';
@@ -10,46 +12,38 @@ import Link from 'next/link';
 
 export const revalidate = 60;
 
-export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getPageSeo('/service-brake-chambers');
+export async function generateMetadata(props: {
+  searchParams?: Promise<RawSearchParams>;
+}): Promise<Metadata> {
+  const searchParams = props.searchParams ? await props.searchParams : undefined;
+  const [seo, allProducts] = await Promise.all([getPageSeo('/service-brake-chambers'), getProducts()]);
+  const filtered = filterProductsBySearchParams(
+    allProducts.filter((c) => c.category === 'Service Brake'),
+    searchParams
+  );
+  const { currentPage } = paginateItems(filtered, parsePageParam(searchParams), PRODUCT_PAGE_SIZE);
+
   const title = seo?.title || 'Service Brake Chambers: OEM Replacements for Steer & Drive Axles | BRC';
-  const description = seo?.description || 'Factory-direct service brake chambers for steer axle, drive axle, and trailer applications. Type 9 through Type 30. Direct replacements for Bendix, Haldex, Meritor & WABCO.';
+  const description = seo?.description || 'Service brake chambers for steer, drive & trailer axles in Types 12, 16, 20, Type 24 & Type 30—standard (short stroke) and long stroke OEM fits.';
   const keywords = seo?.keywords?.length
     ? seo.keywords
-    : ['Service Brake Chambers', 'Type 20', 'Type 24', 'Type 30', 'Commercial Air Brakes', 'Heavy-Duty Brake Chambers', 'Bendix Replacement', 'Meritor Replacement'];
+    : ['Service Brake Chambers', 'Type 24 Brake Chamber', 'Type 20', 'Type 30', 'Long Stroke Brake Chamber', 'Short Stroke Brake Chamber', 'Semi Truck Brake Chamber', 'Trailer Brake Chamber', 'Bendix Replacement'];
 
-  return {
+  return buildPageMetadata({
     title,
     description,
+    path: '/service-brake-chambers',
     keywords,
-    alternates: {
-      canonical: 'https://www.brakechambers.com/service-brake-chambers',
-    },
-    openGraph: {
-      title,
-      description,
-      url: 'https://www.brakechambers.com/service-brake-chambers',
-      type: 'website',
-    },
-  };
+    image: '/images/products/brc-commercial-truck-service-brake-chambers.jpg',
+    page: currentPage,
+    queryParams: searchParams,
+  });
 }
 
-export default async function ServiceBrakesPage(props: { searchParams?: Promise<{ [key: string]: string | string[] | undefined }> }) {
+export default async function ServiceBrakesPage(props: { searchParams?: Promise<RawSearchParams> }) {
   const BRAKE_CHAMBERS = await getProducts();
   const searchParams = props.searchParams ? await props.searchParams : undefined;
-  
-  // Base Filter for Service Brakes
-  let products = BRAKE_CHAMBERS.filter(c => c.category === 'Service Brake');
-
-  // Legacy basic filters for main page
-  if (searchParams?.filter) {
-    const filter = searchParams.filter as string;
-    if (filter === 'Standard') {
-      products = products.filter(c => c.strokeSize === 'Standard');
-    } else if (filter === 'Long Stroke') {
-      products = products.filter(c => c.strokeSize === 'Long Stroke');
-    }
-  }
+  const products = BRAKE_CHAMBERS.filter((c) => c.category === 'Service Brake');
 
   const seoContent = (
     <>
@@ -91,10 +85,10 @@ export default async function ServiceBrakesPage(props: { searchParams?: Promise<
 
             <div className="space-y-2">
               <h3 className="text-lg font-bold text-navy-950">
-                3. Compact Type 12, Type 16 & Type 24 Service Chambers
+                3. Compact Type 12, Type 16 &amp; Type 24 Service Brake Chambers
               </h3>
               <p className="text-slate-600">
-                Tailored for medium-duty trucks, delivery step-vans, low-bed equipment haulers, and specialized transit vehicles. Our <Link href="/service-brake-chambers/type-12-16-24-service-chambers" className="text-amber-600 font-bold hover:underline">Type 12, 16 & 24 Chambers</Link>{' '}deliver compact dimensions and balanced linear actuation where mounting clearances are limited.
+                Tailored for medium-duty trucks, delivery step-vans, low-bed trailer axles, and specialized transit vehicles. Our <Link href="/service-brake-chambers/type-12-16-24-service-chambers" className="text-amber-600 font-bold hover:underline">Type 24, Type 16 &amp; Type 12 Brake Chambers</Link>{' '}deliver compact dimensions and balanced linear actuation in standard (short stroke) and long stroke options where mounting clearances are limited.
               </p>
             </div>
 
@@ -131,7 +125,7 @@ export default async function ServiceBrakesPage(props: { searchParams?: Promise<
           },
           {
             q: 'When should I choose a Long Stroke (LS) service chamber?',
-            a: 'Choose a long-stroke service chamber when the vehicle experiences high brake shoe wear rates — usually heavy-duty vocational applications, transit buses, or any vehicle running frequent stop-and-go cycles. Long-stroke chambers provide additional push-rod travel margin, which keeps the slack adjuster in the proper operating range as shoes wear down.'
+            a: 'Choose a long-stroke service brake chamber over a standard (short-stroke) unit when the vehicle experiences high brake shoe wear rates — such as heavy-duty semi trucks, trailers, vocational trucks, and transit buses. Long-stroke chambers provide additional push-rod travel margin to stay within CVSA stroke limits.'
           },
           {
             q: 'Are these direct replacements for Bendix service chambers?',
@@ -157,7 +151,7 @@ export default async function ServiceBrakesPage(props: { searchParams?: Promise<
         </div>
       </section>
 
-      <Script id="service-chambers-schema" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
         {
           "@context": "https://schema.org",
           "@type": "CollectionPage",

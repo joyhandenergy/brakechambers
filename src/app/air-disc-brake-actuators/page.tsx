@@ -1,7 +1,9 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import Script from 'next/script';
 import { getProducts, getPageSeo } from '@/sanity/queries';
+import { buildPageMetadata } from '@/lib/seo';
+import { filterProductsBySearchParams } from '@/lib/listingFilters';
+import { paginateItems, parsePageParam, PRODUCT_PAGE_SIZE, type RawSearchParams } from '@/lib/pagination';
 import ProductListingLayout from '@/features/products/components/ProductListingLayout';
 import GlobalFAQAccordion from '@/components/ui/GlobalFAQAccordion';
 import SectionHeader from '@/components/ui/SectionHeader';
@@ -10,44 +12,38 @@ import Link from 'next/link';
 
 export const revalidate = 60;
 
-export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getPageSeo('/air-disc-brake-actuators');
+export async function generateMetadata(props: {
+  searchParams?: Promise<RawSearchParams>;
+}): Promise<Metadata> {
+  const searchParams = props.searchParams ? await props.searchParams : undefined;
+  const [seo, allProducts] = await Promise.all([getPageSeo('/air-disc-brake-actuators'), getProducts()]);
+  const filtered = filterProductsBySearchParams(
+    allProducts.filter((c) => c.category === 'Air Disc Actuator'),
+    searchParams
+  );
+  const { currentPage } = paginateItems(filtered, parsePageParam(searchParams), PRODUCT_PAGE_SIZE);
+
   const title = seo?.title || 'Air Disc Brake Actuators (ADB): High-Output Technology | BRC';
   const description = seo?.description || 'Next-generation air disc brake actuators with HOT Technology. Superior clamping force, reduced brake fade. Direct replacements for Bendix, Haldex, Meritor & WABCO. Factory-direct pricing.';
   const keywords = seo?.keywords?.length
     ? seo.keywords
     : ['Air Disc Actuators', 'ADB Actuators', 'Type 20/24 ADB', 'Commercial Air Brakes', 'Bendix ADB22X Replacement'];
 
-  return {
+  return buildPageMetadata({
     title,
     description,
+    path: '/air-disc-brake-actuators',
     keywords,
-    alternates: {
-      canonical: 'https://www.brakechambers.com/air-disc-brake-actuators',
-    },
-    openGraph: {
-      title,
-      description,
-      url: 'https://www.brakechambers.com/air-disc-brake-actuators',
-      type: 'website',
-    },
-  };
+    image: '/images/products/brc-commercial-air-disc-brake-actuators.jpg',
+    page: currentPage,
+    queryParams: searchParams,
+  });
 }
 
-export default async function AirDiscActuatorsPage(props: { searchParams?: Promise<{ [key: string]: string | string[] | undefined }> }) {
+export default async function AirDiscActuatorsPage(props: { searchParams?: Promise<RawSearchParams> }) {
   const BRAKE_CHAMBERS = await getProducts();
   const searchParams = props.searchParams ? await props.searchParams : undefined;
-  
-  // Base Filter for ADB Actuators
-  let products = BRAKE_CHAMBERS.filter(c => c.category === 'Air Disc Actuator');
-
-  // Legacy basic filters for main page
-  if (searchParams?.filter) {
-    const filter = searchParams.filter as string;
-    if (filter === 'Standard') {
-      products = products.filter(c => c.strokeSize === 'Standard');
-    }
-  }
+  const products = BRAKE_CHAMBERS.filter((c) => c.category === 'Air Disc Actuator');
 
   const seoContent = (
     <>
@@ -155,7 +151,7 @@ export default async function AirDiscActuatorsPage(props: { searchParams?: Promi
         </div>
       </section>
 
-      <Script id="adb-actuators-schema" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
         {
           "@context": "https://schema.org",
           "@type": "CollectionPage",

@@ -64,6 +64,8 @@ export interface BrakeChamber {
     bodyOffset?: string; // (L) e.g. "50 mm"
     hydraulicPortSize?: string; // (N) e.g. "G3/8""
     centerBossThread?: string; // e.g. "1 3/4"-12UN-2A"
+    portAngle?: string; // e.g. "180°", "45°/90°", "0°"
+    flangeThickness?: string; // e.g. "12 mm", "20 mm"
   };
   
   galleryUrls: string[];

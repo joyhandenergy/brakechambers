@@ -281,6 +281,18 @@ export default function TechnicalDownloads({ product, productName }: TechnicalDo
                           <td className="px-4 py-2.5 text-navy-800 font-medium">{chamber.specifications.inletPortThreadSize}</td>
                         </tr>
                       )}
+                      {chamber.specifications.portAngle && (
+                        <tr className="hover:bg-[#F0F7FE]/40 transition-colors bg-[#F0F7FE]/20">
+                          <td className="px-4 py-2.5 font-bold text-navy-900">Port Angle</td>
+                          <td className="px-4 py-2.5 text-navy-800 font-medium">{chamber.specifications.portAngle}</td>
+                        </tr>
+                      )}
+                      {chamber.specifications.flangeThickness && (
+                        <tr className="hover:bg-[#F0F7FE]/40 transition-colors bg-white">
+                          <td className="px-4 py-2.5 font-bold text-navy-900">Flange Thickness</td>
+                          <td className="px-4 py-2.5 text-navy-800 font-medium">{chamber.specifications.flangeThickness}</td>
+                        </tr>
+                      )}
                       {chamber.specifications.clevisPinDiameter && (
                         <tr className="hover:bg-[#F0F7FE]/40 transition-colors bg-[#F0F7FE]/20">
                           <td className="px-4 py-2.5 font-bold text-navy-900">Clevis Pin Hole (D)</td>

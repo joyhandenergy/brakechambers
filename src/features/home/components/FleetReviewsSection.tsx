@@ -1,5 +1,4 @@
 import React from 'react';
-import Script from 'next/script';
 import { Star, Quote } from 'lucide-react';
 
 export default function FleetReviewsSection({ categoryName }: { categoryName: string }) {
@@ -81,19 +80,6 @@ export default function FleetReviewsSection({ categoryName }: { categoryName: st
 
   // Duplicate the array for the infinite marquee effect
   const duplicatedReviews = [...originalReviews, ...originalReviews];
-
-  const schemaData = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "name": `BRC ${categoryName}`,
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": ratingValue.toString(),
-      "reviewCount": reviewCount.toString(),
-      "bestRating": "5",
-      "worstRating": "1"
-    }
-  };
 
   return (
     <section className="mt-6 sm:mt-10 py-12 sm:py-16 w-full bg-blue-50 border-y border-slate-200 overflow-hidden">
@@ -198,12 +184,6 @@ export default function FleetReviewsSection({ categoryName }: { categoryName: st
           ))}
         </div>
       </div>
-
-      <Script 
-        id={`aggregate-rating-${categoryName.replace(/\s+/g, '-').toLowerCase()}`}
-        type="application/ld+json" 
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }} 
-      />
     </section>
   );
 }

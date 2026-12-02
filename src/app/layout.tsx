@@ -8,7 +8,6 @@ import CookieConsent from '@/components/layout/CookieConsent';
 import SplashScreen from '@/components/layout/SplashScreen';
 import EventModal from '@/components/layout/EventModal';
 import GlobalSearchModal from '@/components/ui/GlobalSearchModal';
-import { getProducts } from '@/sanity/queries';
 import Script from 'next/script';
 import NextTopLoader from 'nextjs-toploader';
 
@@ -49,30 +48,28 @@ export const metadata: Metadata = {
     siteName: 'BRC Brake Chambers',
     images: [
       {
-        url: 'https://www.brakechambers.com/images/logo-brc.png',
-        width: 800,
-        height: 800,
-        alt: 'BRC Brake Chambers Logo',
+        url: 'https://www.brakechambers.com/images/pageheaders/brc_products.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'BRC Brake Chambers — Commercial Air Brake Manufacturer',
       },
     ],
     locale: 'en_US',
     type: 'website',
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     title: 'BRC Brake Chambers | Professional Factory Sales',
     description: 'Premium quality commercial brake chambers, spring brakes, service brakes, and parts.',
-    images: ['https://www.brakechambers.com/images/logo-brc.png'],
+    images: ['https://www.brakechambers.com/images/pageheaders/brc_products.jpg'],
   },
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const products = await getProducts();
-
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -136,7 +133,7 @@ export default async function RootLayout({
         <main className="flex-grow">
           {children}
         </main>
-        <GlobalSearchModal products={products} />
+        <GlobalSearchModal />
         <WhatsAppWidget />
         <CookieConsent />
         <EventModal />

@@ -1,9 +1,9 @@
 import React from 'react';
-import Script from 'next/script';
 import type { Metadata } from 'next';
 import BreadcrumbSchema from '@/components/layout/BreadcrumbSchema';
 import TechnicalResourcesClient from '@/features/technical-resources/components/TechnicalResourcesClient';
 import { getPageSeo } from '@/sanity/queries';
+import { buildPageMetadata } from '@/lib/seo';
 
 export const revalidate = 60;
 
@@ -12,20 +12,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = seo?.title || 'Brake Chamber Technical Resources - Guides, Specs & Data Sheets | BRC';
   const description = seo?.description || 'Installation guides, size charts, torque specs, and selection guides for BRC brake chambers. Technical resources for engineers, technicians & fleet managers.';
 
-  return {
+  return buildPageMetadata({
     title,
     description,
+    path: '/technical-resources',
     keywords: seo?.keywords?.length ? seo.keywords : ['Brake Chamber Technical Guides', 'Installation Guide', 'Size Charts', 'Torque Specs'],
-    alternates: {
-      canonical: 'https://www.brakechambers.com/technical-resources',
-    },
-    openGraph: {
-      title,
-      description,
-      url: 'https://www.brakechambers.com/technical-resources',
-      type: 'website',
-    },
-  };
+    image: '/images/pageheaders/brc_technicalspec.jpg',
+  });
 }
 
 export default function TechnicalResourcesPage() {
@@ -85,8 +78,7 @@ export default function TechnicalResourcesPage() {
 
   return (
     <main>
-      <Script
-        id="technical-resources-jsonld"
+      <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />

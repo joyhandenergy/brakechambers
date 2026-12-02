@@ -11,7 +11,14 @@ export default function ProductListCard({ product, categoryPath }: { product: Br
       {/* Left: Image (Flexible height, fixed width on desktop) */}
       <div className="w-[100px] sm:w-36 md:w-40 aspect-square sm:aspect-auto sm:min-h-full flex-shrink-0 relative bg-white flex items-center justify-center p-2 sm:p-4 border-r border-slate-100">
         <Image 
-          src={product.galleryUrls?.[0] || '/productsImage/brc-t16-single-brake-1.jpg'} 
+          src={
+            product.galleryUrls?.[0] ||
+            (product.category === 'Spring Brake'
+              ? '/productsImage/brc-t3030-mgm-spring-brake-7-v2.jpg'
+              : product.category === 'Air Disc Actuator'
+                ? '/productsImage/brc-t2424-short-stroke-combo-18.jpg'
+                : '/productsImage/brc-t16-single-brake-1.jpg')
+          } 
           alt={product.name}
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
