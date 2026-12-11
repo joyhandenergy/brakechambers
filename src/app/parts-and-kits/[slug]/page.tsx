@@ -1,28 +1,16 @@
 import React from 'react';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getProducts, getPageSeo } from '@/sanity/queries';
 import { CHAMBER_PARTS_KITS_META } from '@/lib/categoryMeta';
-import { findProductBySlug, getAllSlugsForProduct } from '@/lib/slugMapping';
+import { findProductBySlug } from '@/lib/slugMapping';
 import { buildPageMetadata } from '@/lib/seo';
 import { filterProductsBySearchParams, filterSubCategoryProducts } from '@/lib/listingFilters';
 import { paginateItems, parsePageParam, PRODUCT_PAGE_SIZE, type RawSearchParams } from '@/lib/pagination';
 import ProductListingLayout from '@/features/products/components/ProductListingLayout';
 import ProductDetailLayout from '@/features/products/product-detail/ProductDetailLayout';
 
-export const revalidate = 60;
-
-export async function generateStaticParams() {
-  const allProducts = await getProducts();
-  const categories = Object.keys(CHAMBER_PARTS_KITS_META).map((slug) => ({ slug }));
-  const partsProducts = allProducts.filter(p => p.category === 'Parts & Kits');
-  const productSlugs = new Set<string>();
-  partsProducts.forEach(p => {
-    getAllSlugsForProduct(p.slug).forEach(s => productSlugs.add(s));
-    if (p.aliases) p.aliases.forEach(a => productSlugs.add(a));
-  });
-  return [...categories, ...Array.from(productSlugs).map(slug => ({ slug }))];
-}
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(
   props: { params: Promise<{ slug: string }>; searchParams?: Promise<RawSearchParams> }
@@ -46,6 +34,7 @@ export async function generateMetadata(
       path: `/parts-and-kits/${slug}`,
       keywords: pageSeo?.keywords?.length ? pageSeo.keywords : [meta?.name || slug, 'Commercial Air Brakes', 'Brake Chamber Parts'],
       image: '/images/products/brc-brake-chamber-replacement-parts-kits.jpg',
+      noIndex: subProducts.length === 0,
       page: currentPage,
       queryParams: searchParams,
     });
@@ -106,6 +95,9 @@ export default async function ChamberPartsKitsSlugPage(
   // 2. Is it a specific product?
   const product = findProductBySlug(allProducts, slug, 'Parts & Kits');
   if (product) {
+    if (product.slug !== slug) {
+      permanentRedirect(`/parts-and-kits/${product.slug}`);
+    }
     return (
       <ProductDetailLayout 
         product={product} 

@@ -116,9 +116,9 @@ export default function OEMCrossReferenceClient({ products }: OEMCrossReferenceC
               { name: 'Haldex', path: 'haldex', color: 'amber', region: 'North America', desc: 'View Haldex brake chamber replacements' },
               { name: 'MGM', path: 'mgm', color: 'amber', region: 'North America', desc: 'View MGM brake chamber replacements' },
               { name: 'TSE', path: 'tse', color: 'amber', region: 'North America', desc: 'View TSE brake chamber replacements' },
-              { name: 'ZF / WABCO', path: 'zf-wabco', color: 'navy', region: 'Europe / Global', desc: 'View ZF/WABCO brake chamber replacements' },
+              { name: 'WABCO / ZF', path: 'wabco', color: 'navy', region: 'Europe / Global', desc: 'View WABCO / ZF brake chamber replacements' },
               { name: 'Knorr-Bremse', path: 'knorr-bremse', color: 'navy', region: 'Europe / Global', desc: 'View Knorr-Bremse replacements' },
-              { name: 'WABCO', path: 'wabco', color: 'navy', region: 'Europe / Global', desc: 'View WABCO brake chamber replacements' }
+              { name: 'Isuzu', path: 'isuzu', color: 'navy', region: 'Asia / Global', desc: 'View Isuzu truck brake replacements' }
             ].map((brand) => (
               <motion.div key={brand.name} variants={fadeInUp}>
                 <Link 
@@ -145,14 +145,11 @@ export default function OEMCrossReferenceClient({ products }: OEMCrossReferenceC
           {(() => {
             const extraBrands = [
               { slug: 'automann', name: 'Automann' },
-              { slug: 'tse-brakes', name: 'TSE Brakes' },
               { slug: 'man', name: 'MAN' },
               { slug: 'mercedes-benz', name: 'Mercedes-Benz Trucks' },
               { slug: 'bpw', name: 'BPW' },
-              { slug: 'isuzu', name: 'Isuzu' },
               { slug: 'hino', name: 'Hino' },
               { slug: 'hino-isuzu', name: 'Hino / Isuzu' },
-              { slug: 'fuso', name: 'Fuso' },
               { slug: 'mitsubishi-fuso', name: 'Mitsubishi Fuso' },
               { slug: 'nissan', name: 'Nissan' },
               { slug: 'nissan-ud', name: 'Nissan UD' },

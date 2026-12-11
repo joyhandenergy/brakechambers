@@ -17,10 +17,8 @@ export async function generateMetadata(props: {
 }): Promise<Metadata> {
   const searchParams = props.searchParams ? await props.searchParams : undefined;
   const [seo, allProducts] = await Promise.all([getPageSeo('/parts-and-kits'), getProducts()]);
-  const filtered = filterProductsBySearchParams(
-    allProducts.filter((c) => c.category === 'Parts & Kits'),
-    searchParams
-  );
+  const catProducts = allProducts.filter((c) => c.category === 'Parts & Kits');
+  const filtered = filterProductsBySearchParams(catProducts, searchParams);
   const { currentPage } = paginateItems(filtered, parsePageParam(searchParams), PRODUCT_PAGE_SIZE);
 
   const title = seo?.title || 'Brake Chamber Parts & Kits: Diaphragms, Caging Bolts & Hardware | BRC';
@@ -35,6 +33,7 @@ export async function generateMetadata(props: {
     path: '/parts-and-kits',
     keywords,
     image: '/images/products/brc-brake-chamber-replacement-parts-kits.jpg',
+    noIndex: catProducts.length === 0,
     page: currentPage,
     queryParams: searchParams,
   });

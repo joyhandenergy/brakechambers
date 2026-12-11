@@ -27,6 +27,7 @@ export async function generateMetadata(props: {
     path: '/blog',
     keywords: seo?.keywords,
     image: '/images/pageheaders/brc_blog.jpg',
+    noIndex: filteredPosts.length === 0,
     page: currentPage,
     queryParams: searchParams,
   });

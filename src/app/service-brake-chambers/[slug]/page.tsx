@@ -1,9 +1,9 @@
 import React from 'react';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getProducts, getPageSeo } from '@/sanity/queries';
 import { SERVICE_CHAMBERS_META } from '@/lib/categoryMeta';
-import { findProductBySlug, getAllSlugsForProduct } from '@/lib/slugMapping';
+import { findProductBySlug } from '@/lib/slugMapping';
 import { buildPageMetadata } from '@/lib/seo';
 import { filterProductsBySearchParams, filterSubCategoryProducts } from '@/lib/listingFilters';
 import { paginateItems, parsePageParam, PRODUCT_PAGE_SIZE, type RawSearchParams } from '@/lib/pagination';
@@ -12,16 +12,21 @@ import ProductDetailLayout from '@/features/products/product-detail/ProductDetai
 
 export const revalidate = 60;
 
+const SERVICE_SUBCATEGORY_ALIAS_REDIRECTS: Record<string, string> = {
+  'type-20-service-brake-chambers': 'type-20-steer-axle-brake-chambers',
+  'type-30-service-brake-chambers': 'type-30-service-chambers',
+  'type-36-service-brake-chambers': 'type-36-service-chambers',
+};
+
 export async function generateStaticParams() {
   const BRAKE_CHAMBERS = await getProducts();
-  const categories = Object.keys(SERVICE_CHAMBERS_META).map((slug) => ({ slug }));
-  const serviceProducts = BRAKE_CHAMBERS.filter(p => p.category === 'Service Brake');
-  const productSlugs = new Set<string>();
-  serviceProducts.forEach(p => {
-    getAllSlugsForProduct(p.slug).forEach(s => productSlugs.add(s));
-    if (p.aliases) p.aliases.forEach(a => productSlugs.add(a));
-  });
-  return [...categories, ...Array.from(productSlugs).map(slug => ({ slug }))];
+  const categories = Object.keys(SERVICE_CHAMBERS_META)
+    .filter((slug) => filterSubCategoryProducts(BRAKE_CHAMBERS, 'service-brake-chambers', slug).length > 0)
+    .map((slug) => ({ slug }));
+  const serviceProducts = BRAKE_CHAMBERS
+    .filter((p) => p.category === 'Service Brake')
+    .map((p) => ({ slug: p.slug }));
+  return [...categories, ...serviceProducts];
 }
 
 export async function generateMetadata(
@@ -46,6 +51,7 @@ export async function generateMetadata(
       path: `/service-brake-chambers/${slug}`,
       keywords: pageSeo?.keywords?.length ? pageSeo.keywords : [meta?.name || slug, 'Commercial Air Brakes', 'Service Brake Chambers'],
       image: '/images/products/brc-commercial-truck-service-brake-chambers.jpg',
+      noIndex: subProducts.length === 0,
       page: currentPage,
       queryParams: searchParams,
     });
@@ -78,6 +84,11 @@ export default async function ServiceBrakesSlugPage(
   const searchParams = props.searchParams ? await props.searchParams : undefined;
   const { slug } = params;
 
+  const aliasTarget = SERVICE_SUBCATEGORY_ALIAS_REDIRECTS[slug];
+  if (aliasTarget) {
+    permanentRedirect(`/service-brake-chambers/${aliasTarget}`);
+  }
+
   // 1. Is it a Sub-Category?
   const meta = SERVICE_CHAMBERS_META[slug];
   if (meta) {
@@ -105,6 +116,9 @@ export default async function ServiceBrakesSlugPage(
   // 2. Is it a specific product?
   const product = findProductBySlug(BRAKE_CHAMBERS, slug, 'Service Brake');
   if (product) {
+    if (product.slug !== slug) {
+      permanentRedirect(`/service-brake-chambers/${product.slug}`);
+    }
     return (
       <ProductDetailLayout 
         product={product} 

@@ -1,10 +1,10 @@
 import React from 'react';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getProducts } from '@/sanity/queries';
 import { buildPageMetadata } from '@/lib/seo';
-import { doesOemBrandMatchSlug } from '@/lib/oemBrandMatching';
+import { doesOemBrandMatchSlug, getCanonicalOemBrandSlug, normalizeBrandToken } from '@/lib/oemBrandMatching';
 import ProductListCard from '@/features/products/components/ProductListCard';
 import PageHeader from '@/components/layout/PageHeader';
 import CrossReferenceMarquee from '@/components/ui/CrossReferenceMarquee';
@@ -12,18 +12,19 @@ import { CheckCircle2, CheckCircle, ShieldCheck, ArrowRight, Settings2, Replace,
 
 export async function generateStaticParams() {
   const BRAKE_CHAMBERS = await getProducts();
-  const params: { brandSlug: string, partNumber: string }[] = [];
-  
-  BRAKE_CHAMBERS.forEach(chamber => {
+  const seen = new Set<string>();
+  const params: { brandSlug: string; partNumber: string }[] = [];
+
+  BRAKE_CHAMBERS.forEach((chamber) => {
     if (chamber.oemPartNumbers) {
-      chamber.oemPartNumbers.forEach(oem => {
-        const brandSlug = oem.brand.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        const partNumber = oem.partNumber.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        params.push({ brandSlug, partNumber });
-        if (brandSlug === 'generic-unbranded') {
-          params.push({ brandSlug: 'oem-interchange', partNumber });
-        } else if (brandSlug === 'oem-interchange') {
-          params.push({ brandSlug: 'generic-unbranded', partNumber });
+      chamber.oemPartNumbers.forEach((oem) => {
+        const brandSlug = getCanonicalOemBrandSlug(oem.brand);
+        const partNumber = normalizeBrandToken(oem.partNumber);
+        if (!brandSlug || !partNumber) return;
+        const key = `${brandSlug}:${partNumber}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          params.push({ brandSlug, partNumber });
         }
       });
     }
@@ -130,12 +131,13 @@ export async function generateMetadata(
     ? `Direct 1:1 aftermarket brake chamber replacement for OEM part # ${displayPart}${altPartText}. Verified fit, form, and function.`
     : `Direct 1:1 aftermarket replacement for ${displayBrand} ${displayPart}${altPartText} brake chamber. Verified OEM fitment & factory pricing.`;
 
-  const canonicalBrandSlug = params.brandSlug === 'generic-unbranded' ? 'oem-interchange' : params.brandSlug;
+  const canonicalBrandSlug = getCanonicalOemBrandSlug(resolved?.oemOriginalBrand || params.brandSlug);
+  const canonicalPartSlug = normalizeBrandToken(resolved?.oemOriginalPart || params.partNumber);
 
   return buildPageMetadata({
     title,
     description,
-    path: `/oem-cross-reference/${canonicalBrandSlug}/${params.partNumber}`,
+    path: `/oem-cross-reference/${canonicalBrandSlug}/${canonicalPartSlug}`,
     keywords: Array.from(new Set([
       `${displayPart} brake chamber`,
       `${displayPart} replacement`,
@@ -161,6 +163,11 @@ export default async function OEMPartNumberPage(
   }
 
   const { matchedChamber, oemOriginalBrand, oemOriginalPart } = resolved;
+  const canonicalBrandSlug = getCanonicalOemBrandSlug(oemOriginalBrand);
+  const canonicalPartSlug = normalizeBrandToken(oemOriginalPart);
+  if (params.brandSlug !== canonicalBrandSlug || params.partNumber !== canonicalPartSlug) {
+    permanentRedirect(`/oem-cross-reference/${canonicalBrandSlug}/${canonicalPartSlug}`);
+  }
 
   const isGeneric = 
     !oemOriginalBrand || 

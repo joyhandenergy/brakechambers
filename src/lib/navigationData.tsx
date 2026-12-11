@@ -179,7 +179,7 @@ export const OEM_MENU: MegaMenuConfig = {
       title: 'European & Global',
       icon: <ShieldCheck className="w-5 h-5 text-amber-500" />,
       links: [
-        { label: 'ZF / WABCO Equivalents', href: '/oem-cross-reference/zf-wabco' },
+        { label: 'WABCO Equivalents', href: '/oem-cross-reference/wabco' },
         { label: 'Knorr-Bremse Equivalents', href: '/oem-cross-reference/knorr-bremse' },
         { label: 'Isuzu Equivalents', href: '/oem-cross-reference/isuzu' },
       ]

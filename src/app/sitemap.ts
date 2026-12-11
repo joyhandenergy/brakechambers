@@ -3,7 +3,8 @@ import { getProducts, getBlogPosts } from '@/sanity/queries';
 import { BRAKE_CHAMBERS } from '@/lib/data';
 import { blogPosts as fallbackBlogPosts } from '@/data/blogPosts';
 import { APPLICATION_DATA } from '@/data/applicationsData';
-import { doesOemBrandMatchSlug, matchBrandChambers } from '@/lib/oemBrandMatching';
+import { doesOemBrandMatchSlug, getCanonicalOemBrandSlug, matchBrandChambers, normalizeBrandToken } from '@/lib/oemBrandMatching';
+import { filterSubCategoryProducts } from '@/lib/listingFilters';
 
 export const revalidate = 3600; // revalidate sitemap every hour
 
@@ -58,11 +59,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/manufacturing/private-label',
     '/manufacturing/high-volume-orders',
 
-    // Top-level categories
+    // Top-level categories (include Parts & Kits only when products exist)
     '/spring-brake-chambers',
     '/service-brake-chambers',
     '/air-disc-brake-actuators',
-    '/parts-and-kits',
+    ...(products.some((p: any) => p.category === 'Parts & Kits') ? ['/parts-and-kits'] : []),
 
     // OEM Hub
     '/oem-cross-reference',
@@ -75,7 +76,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: route === '' ? 1.0 : 0.8,
   }));
 
-  // Spring Brakes Categories
+  // Spring Brakes Categories (only non-empty subcategories to prevent Soft 404s)
   const springBrakeCategories = [
     '30-30-air-brake-chambers',
     '24-30-24-24-spring-brakes',
@@ -83,12 +84,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     'type-30-30-piggyback-kits',
     '36-36-spring-brakes',
     '30-28-spring-brakes',
-  ].map((slug) => ({
-    url: `${baseUrl}/spring-brake-chambers/${slug}`,
-    lastModified: new Date(),
-    changeFrequency: 'weekly' as const,
-    priority: 0.9,
-  }));
+  ]
+    .filter((slug) => filterSubCategoryProducts(products, 'spring-brake-chambers', slug).length > 0)
+    .map((slug) => ({
+      url: `${baseUrl}/spring-brake-chambers/${slug}`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly' as const,
+      priority: 0.9,
+    }));
 
   // Service Chambers Categories
   const serviceChamberCategories = [
@@ -97,12 +100,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     'type-12-16-24-service-chambers',
     'welded-clevis-brake-chambers',
     'type-36-service-chambers',
-  ].map((slug) => ({
-    url: `${baseUrl}/service-brake-chambers/${slug}`,
-    lastModified: new Date(),
-    changeFrequency: 'weekly' as const,
-    priority: 0.9,
-  }));
+  ]
+    .filter((slug) => filterSubCategoryProducts(products, 'service-brake-chambers', slug).length > 0)
+    .map((slug) => ({
+      url: `${baseUrl}/service-brake-chambers/${slug}`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly' as const,
+      priority: 0.9,
+    }));
 
   // ADB Categories
   const adbCategories = [
@@ -110,14 +115,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     'type-20-24-air-disc-brake-actuator',
     'type-24-24-adb-chambers',
     'type-24-30-air-disc-brake-actuators',
-  ].map((slug) => ({
-    url: `${baseUrl}/air-disc-brake-actuators/${slug}`,
-    lastModified: new Date(),
-    changeFrequency: 'weekly' as const,
-    priority: 0.9,
-  }));
+  ]
+    .filter((slug) => filterSubCategoryProducts(products, 'air-disc-brake-actuators', slug).length > 0)
+    .map((slug) => ({
+      url: `${baseUrl}/air-disc-brake-actuators/${slug}`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly' as const,
+      priority: 0.9,
+    }));
 
-  // Chamber Parts Categories
+  // Chamber Parts Categories (only non-empty subcategories)
   const partCategories = [
     'air-brake-chamber-rebuild-kits',
     'brake-chamber-diaphragms',
@@ -125,12 +132,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     'brake-chamber-caging-bolts-tools',
     'brake-chamber-clamp-bands',
     'automatic-manual-slack-adjusters',
-  ].map((slug) => ({
-    url: `${baseUrl}/parts-and-kits/${slug}`,
-    lastModified: new Date(),
-    changeFrequency: 'weekly' as const,
-    priority: 0.9,
-  }));
+  ]
+    .filter((slug) => filterSubCategoryProducts(products, 'parts-and-kits', slug).length > 0)
+    .map((slug) => ({
+      url: `${baseUrl}/parts-and-kits/${slug}`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly' as const,
+      priority: 0.9,
+    }));
 
   // Applications (Dynamically pulls all 13 application and regional routes)
   const applicationRoutes = Object.keys(APPLICATION_DATA).map((slug) => ({
@@ -140,20 +149,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  // OEM Brands (only emit hubs that have >= 1 matching product or OEM part)
+  // Canonical OEM Brands only (alias hubs like zf-wabco, tse-brakes, fuso 301-redirect to canonicals)
   const oemBrands: Array<{ slug: string; name: string }> = [
     { slug: 'bendix', name: 'Bendix' },
     { slug: 'meritor', name: 'Meritor' },
     { slug: 'haldex', name: 'Haldex' },
     { slug: 'wabco', name: 'WABCO' },
-    { slug: 'zf-wabco', name: 'ZF / WABCO' },
     { slug: 'knorr-bremse', name: 'Knorr-Bremse' },
     { slug: 'sorl', name: 'SORL Auto Parts' },
     { slug: 'mgm', name: 'MGM Brakes' },
     { slug: 'automann', name: 'Automann' },
     { slug: 'dexter', name: 'Dexter' },
     { slug: 'tse', name: 'TSE' },
-    { slug: 'tse-brakes', name: 'TSE Brakes' },
     { slug: 'freightliner', name: 'Freightliner' },
     { slug: 'peterbilt', name: 'Peterbilt' },
     { slug: 'kenworth', name: 'Kenworth' },
@@ -168,7 +175,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { slug: 'isuzu', name: 'Isuzu' },
     { slug: 'hino', name: 'Hino' },
     { slug: 'hino-isuzu', name: 'Hino / Isuzu' },
-    { slug: 'fuso', name: 'Fuso' },
     { slug: 'mitsubishi-fuso', name: 'Mitsubishi Fuso' },
     { slug: 'nissan', name: 'Nissan' },
     { slug: 'nissan-ud', name: 'Nissan UD' },
@@ -213,9 +219,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (!Array.isArray(product.oemPartNumbers)) return;
     product.oemPartNumbers.forEach((oem: any) => {
       if (!oem?.partNumber) return;
-      const rawBrand = (oem.brand || 'oem-interchange').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-      const brandSlug = (rawBrand === 'generic-unbranded' || !rawBrand) ? 'oem-interchange' : rawBrand;
-      const partSlug = oem.partNumber.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const brandSlug = getCanonicalOemBrandSlug(oem.brand);
+      const partSlug = normalizeBrandToken(oem.partNumber);
       if (!partSlug) return;
       const url = `${baseUrl}/oem-cross-reference/${brandSlug}/${partSlug}`;
       if (!seenOemUrls.has(url)) {

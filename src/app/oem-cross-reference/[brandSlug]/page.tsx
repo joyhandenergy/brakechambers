@@ -1,11 +1,11 @@
 // Force rebuild to clear Next.js Turbopack cache
 import React from 'react';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getProducts } from '@/sanity/queries';
 import { buildPageMetadata } from '@/lib/seo';
-import { doesOemBrandMatchSlug, matchBrandChambers, normalizeBrandToken } from '@/lib/oemBrandMatching';
+import { CANONICAL_OEM_BRAND_REDIRECTS, doesOemBrandMatchSlug, matchBrandChambers, normalizeBrandToken } from '@/lib/oemBrandMatching';
 import ProductListCard from '@/features/products/components/ProductListCard';
 import AccessoryListCard from '@/features/products/product-detail/AccessoryListCard';
 import OEMCrossReferenceCard from '@/features/oem/components/OEMCrossReferenceCard';
@@ -76,24 +76,47 @@ export async function generateMetadata(
   const params = await props.params;
   const originalSlug = params.brandSlug;
   let brandSlug = originalSlug;
+  let categoryFilter: 'Spring Brake' | 'Service Brake' | 'Air Disc Actuator' | null = null;
+  let categorySuffix = '';
   let categoryNameForSeo = '';
 
   if (brandSlug.endsWith('-spring-brake-chambers')) {
     brandSlug = brandSlug.replace('-spring-brake-chambers', '');
+    categoryFilter = 'Spring Brake';
+    categorySuffix = '-spring-brake-chambers';
     categoryNameForSeo = 'Spring Brake Chambers';
   } else if (brandSlug.endsWith('-service-brake-chambers')) {
     brandSlug = brandSlug.replace('-service-brake-chambers', '');
+    categoryFilter = 'Service Brake';
+    categorySuffix = '-service-brake-chambers';
     categoryNameForSeo = 'Service Brake Chambers';
   } else if (brandSlug.endsWith('-air-disc-brake-actuators')) {
     brandSlug = brandSlug.replace('-air-disc-brake-actuators', '');
+    categoryFilter = 'Air Disc Actuator';
+    categorySuffix = '-air-disc-brake-actuators';
     categoryNameForSeo = 'Air Disc Brake Actuators';
   }
 
-  const brandInfo = OEM_BRANDS[brandSlug];
+  const canonicalBrandBase = CANONICAL_OEM_BRAND_REDIRECTS[brandSlug] || brandSlug;
+  const canonicalSlug = `${canonicalBrandBase}${categorySuffix}`;
+  const brandInfo = OEM_BRANDS[canonicalBrandBase];
 
   if (!brandInfo) {
-    return { title: 'OEM Brand Not Found' };
+    return { title: 'OEM Brand Not Found', robots: { index: false, follow: true } };
   }
+
+  const normalizedBrandName = brandInfo.name.toLowerCase();
+  const matchedChambers = matchBrandChambers(BRAKE_CHAMBERS, canonicalBrandBase, brandInfo.name, categoryFilter);
+  const hasAccessories = !categoryFilter && BRAKE_CHAMBERS.some(c => c.category === 'Parts & Kits' && (
+    c.brandSlug === canonicalBrandBase ||
+    c.name.toLowerCase().includes(normalizedBrandName) ||
+    c.description?.toLowerCase().includes(normalizedBrandName)
+  ));
+  const hasOemParts = BRAKE_CHAMBERS.some(c =>
+    (!categoryFilter || c.category === categoryFilter) &&
+    c.oemPartNumbers?.some(oem => doesOemBrandMatchSlug(oem.brand, canonicalBrandBase))
+  );
+  const isEmptyBrandHub = matchedChambers.length === 0 && !hasAccessories && !hasOemParts;
 
   const titlePrefix = categoryNameForSeo ? `${brandInfo.name} ${categoryNameForSeo}` : `${brandInfo.name} Brake Chamber`;
   const shortBrand = brandInfo.name
@@ -119,10 +142,11 @@ export async function generateMetadata(
   return buildPageMetadata({
     title: resolvedTitle,
     description: `Find exact aftermarket equivalents for ${brandInfo.name} ${categoryNameForSeo ? categoryNameForSeo.toLowerCase() : 'air brake chambers'}. View cross-reference data & factory-direct pricing.`,
-    path: `/oem-cross-reference/${originalSlug}`,
+    path: `/oem-cross-reference/${canonicalSlug}`,
     keywords: [`${brandInfo.name} ${categoryNameForSeo || 'Brake Chambers'}`, `${brandInfo.name} Cross Reference`, `${brandInfo.name} Interchange`, 'Direct Replacement', 'Aftermarket Air Brakes', 'Wholesale'],
     image: '/images/pageheaders/brc_crossreference.jpg',
     imageAlt: `${brandInfo.name} Brake Chamber Cross Reference`,
+    noIndex: isEmptyBrandHub,
   });
 }
 
@@ -139,20 +163,29 @@ export default async function OEMBrandPage(
 
   let brandSlug = originalSlug;
   let categoryFilter: 'Spring Brake' | 'Service Brake' | 'Air Disc Actuator' | null = null;
+  let categorySuffix = '';
   let categoryNameForSeo = '';
 
   if (brandSlug.endsWith('-spring-brake-chambers')) {
     brandSlug = brandSlug.replace('-spring-brake-chambers', '');
     categoryFilter = 'Spring Brake';
+    categorySuffix = '-spring-brake-chambers';
     categoryNameForSeo = 'Spring Brake Chambers';
   } else if (brandSlug.endsWith('-service-brake-chambers')) {
     brandSlug = brandSlug.replace('-service-brake-chambers', '');
     categoryFilter = 'Service Brake';
+    categorySuffix = '-service-brake-chambers';
     categoryNameForSeo = 'Service Brake Chambers';
   } else if (brandSlug.endsWith('-air-disc-brake-actuators')) {
     brandSlug = brandSlug.replace('-air-disc-brake-actuators', '');
     categoryFilter = 'Air Disc Actuator';
+    categorySuffix = '-air-disc-brake-actuators';
     categoryNameForSeo = 'Air Disc Brake Actuators';
+  }
+
+  const redirectedBase = CANONICAL_OEM_BRAND_REDIRECTS[brandSlug];
+  if (redirectedBase) {
+    permanentRedirect(`/oem-cross-reference/${redirectedBase}${categorySuffix}`);
   }
 
   const brandInfo = OEM_BRANDS[brandSlug];

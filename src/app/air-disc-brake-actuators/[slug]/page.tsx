@@ -1,9 +1,9 @@
 import React from 'react';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getProducts, getPageSeo } from '@/sanity/queries';
 import { AIR_DISC_ACTUATORS_META } from '@/lib/categoryMeta';
-import { findProductBySlug, getAllSlugsForProduct } from '@/lib/slugMapping';
+import { findProductBySlug } from '@/lib/slugMapping';
 import { buildPageMetadata } from '@/lib/seo';
 import { filterProductsBySearchParams, filterSubCategoryProducts } from '@/lib/listingFilters';
 import { paginateItems, parsePageParam, PRODUCT_PAGE_SIZE, type RawSearchParams } from '@/lib/pagination';
@@ -14,14 +14,13 @@ export const revalidate = 60;
 
 export async function generateStaticParams() {
   const BRAKE_CHAMBERS = await getProducts();
-  const categories = Object.keys(AIR_DISC_ACTUATORS_META).map((slug) => ({ slug }));
-  const adbProducts = BRAKE_CHAMBERS.filter(p => p.category === 'Air Disc Actuator');
-  const productSlugs = new Set<string>();
-  adbProducts.forEach(p => {
-    getAllSlugsForProduct(p.slug).forEach(s => productSlugs.add(s));
-    if (p.aliases) p.aliases.forEach(a => productSlugs.add(a));
-  });
-  return [...categories, ...Array.from(productSlugs).map(slug => ({ slug }))];
+  const categories = Object.keys(AIR_DISC_ACTUATORS_META)
+    .filter((slug) => filterSubCategoryProducts(BRAKE_CHAMBERS, 'air-disc-brake-actuators', slug).length > 0)
+    .map((slug) => ({ slug }));
+  const adbProducts = BRAKE_CHAMBERS
+    .filter((p) => p.category === 'Air Disc Actuator')
+    .map((p) => ({ slug: p.slug }));
+  return [...categories, ...adbProducts];
 }
 
 export async function generateMetadata(
@@ -46,6 +45,7 @@ export async function generateMetadata(
       path: `/air-disc-brake-actuators/${slug}`,
       keywords: pageSeo?.keywords?.length ? pageSeo.keywords : [meta?.name || slug, 'Air Disc Brakes', 'ADB Actuators', 'Commercial Air Brakes'],
       image: '/images/products/brc-commercial-air-disc-brake-actuators.jpg',
+      noIndex: subProducts.length === 0,
       page: currentPage,
       queryParams: searchParams,
     });
@@ -105,6 +105,9 @@ export default async function AirDiscActuatorsSlugPage(
   // 2. Is it a specific product?
   const product = findProductBySlug(BRAKE_CHAMBERS, slug, 'Air Disc Actuator');
   if (product) {
+    if (product.slug !== slug) {
+      permanentRedirect(`/air-disc-brake-actuators/${product.slug}`);
+    }
     return (
       <ProductDetailLayout 
         product={product} 

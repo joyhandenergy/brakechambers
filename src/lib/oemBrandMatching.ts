@@ -14,13 +14,13 @@ const OEM_BRAND_ALIAS_GROUPS: Record<string, string[]> = {
   sorl: ['sorl', 'sorl-auto-parts'],
   automann: ['automann'],
   dexter: ['dexter'],
-  fuso: ['fuso', 'mitsubishi-fuso'],
+  fuso: ['mitsubishi-fuso', 'fuso'],
   'mitsubishi-fuso': ['mitsubishi-fuso', 'fuso'],
-  hino: ['hino', 'hino-isuzu'],
-  isuzu: ['isuzu', 'hino-isuzu'],
-  'hino-isuzu': ['hino-isuzu', 'hino', 'isuzu'],
-  nissan: ['nissan', 'nissan-ud'],
-  'nissan-ud': ['nissan-ud', 'nissan'],
+  hino: ['hino'],
+  isuzu: ['isuzu'],
+  'hino-isuzu': ['hino-isuzu'],
+  nissan: ['nissan'],
+  'nissan-ud': ['nissan-ud'],
   'mercedes-benz': ['mercedes-benz', 'mercedes-benz-trucks'],
   man: ['man'],
   kamaz: ['kamaz'],
@@ -31,10 +31,12 @@ const OEM_BRAND_ALIAS_GROUPS: Record<string, string[]> = {
   'generic-unbranded': ['oem-interchange', 'generic-unbranded', 'oem'],
 };
 
-const VEHICLE_SPECIFIC_BRAND_SLUGS = new Set([
-  'isuzu', 'hino', 'hino-isuzu', 'fuso', 'mitsubishi-fuso',
-  'nissan', 'nissan-ud', 'kamaz', 'tayo-bc', 'man', 'mercedes-benz',
-]);
+export const CANONICAL_OEM_BRAND_REDIRECTS: Record<string, string> = {
+  'zf-wabco': 'wabco',
+  'tse-brakes': 'tse',
+  fuso: 'mitsubishi-fuso',
+  'generic-unbranded': 'oem-interchange',
+};
 
 export function normalizeBrandToken(raw?: string): string {
   return (raw || '')
@@ -43,11 +45,21 @@ export function normalizeBrandToken(raw?: string): string {
     .replace(/^-|-$/g, '');
 }
 
+export function getCanonicalOemBrandSlug(rawBrand?: string): string {
+  const token = normalizeBrandToken(rawBrand || 'oem-interchange') || 'oem-interchange';
+  return CANONICAL_OEM_BRAND_REDIRECTS[token] || token;
+}
+
 export function getBrandAliasTokens(brandSlug: string): string[] {
   const normalized = normalizeBrandToken(brandSlug);
   const aliases = OEM_BRAND_ALIAS_GROUPS[normalized] || [normalized];
   return Array.from(new Set([normalized, ...aliases]));
 }
+
+const VEHICLE_SPECIFIC_BRAND_SLUGS = new Set([
+  'isuzu', 'hino', 'hino-isuzu', 'fuso', 'mitsubishi-fuso',
+  'nissan', 'nissan-ud', 'kamaz', 'tayo-bc', 'man', 'mercedes-benz',
+]);
 
 export function doesOemBrandMatchSlug(oemBrand: string | undefined, targetBrandSlug: string): boolean {
   const token = normalizeBrandToken(oemBrand || 'oem-interchange') || 'oem-interchange';
