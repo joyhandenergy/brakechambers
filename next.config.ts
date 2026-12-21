@@ -2,6 +2,12 @@
 const nextConfig = {
   reactStrictMode: false,
   compress: true,
+  productionBrowserSourceMaps: false,
+  enablePrerenderSourceMaps: false,
+  experimental: {
+    serverSourceMaps: false,
+    turbopackSourceMaps: false,
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
     minimumCacheTTL: 2592000, // 30 days

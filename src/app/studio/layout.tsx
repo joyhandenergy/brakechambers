@@ -1,13 +1,8 @@
 import type { Metadata, Viewport } from 'next';
-import {
-  NextStudioLayout,
-  metadata as studioMetadata,
-  viewport as studioViewport,
-} from 'next-sanity/studio';
 
 export const metadata: Metadata = {
-  ...studioMetadata,
   title: 'BRC Studio | Content Management',
+  referrer: 'same-origin',
   robots: {
     index: false,
     follow: false,
@@ -15,7 +10,17 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  ...studioViewport,
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
+
+const studioContainerStyle: React.CSSProperties = {
+  height: '100vh',
+  maxHeight: '100dvh',
+  overscrollBehavior: 'none',
+  WebkitFontSmoothing: 'antialiased',
+  overflow: 'auto',
 };
 
 export default function StudioLayout({
@@ -23,5 +28,9 @@ export default function StudioLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <NextStudioLayout>{children}</NextStudioLayout>;
+  return (
+    <div id="sanity" data-ui="NextStudioLayout" style={studioContainerStyle}>
+      {children}
+    </div>
+  );
 }
