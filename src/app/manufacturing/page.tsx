@@ -6,7 +6,7 @@ import ManufacturingClient from '@/features/manufacturing/components/Manufacturi
 import { getPageSeo } from '@/sanity/queries';
 import { buildPageMetadata } from '@/lib/seo';
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getPageSeo('/manufacturing');

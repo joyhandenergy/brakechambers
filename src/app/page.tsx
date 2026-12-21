@@ -3,8 +3,9 @@ import type { Metadata } from 'next';
 import HomeClient from '@/features/home/components/HomeClient';
 import { getBlogPosts, getPageSeo } from '@/sanity/queries';
 import { buildPageMetadata } from '@/lib/seo';
+import { SITE_ORGANIZATION_ID, SITE_URL, SITE_WEBSITE_ID } from '@/lib/structuredData';
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getPageSeo('/');
@@ -26,40 +27,22 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Home() {
   const blogPosts = await getBlogPosts();
 
-  // Structured Data (JSON-LD) for SEO
+  // Structured Data (JSON-LD) for Home WebPage linked cleanly to global #organization & #website
   const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "BRC Brake Chambers",
-    "legalName": "Zhejiang GAP Auto Parts Co., Ltd.",
-    "url": "https://www.brakechambers.com",
-    "logo": "https://www.brakechambers.com/images/logo-brc.png",
-    "image": "https://www.brakechambers.com/images/hero_image1.jpg",
-    "description": "Direct manufacturer of heavy-duty commercial air brake chambers, 30/30 spring brakes, service chambers, and air disc brake actuators replacing Bendix, Haldex, Meritor, and WABCO.",
-    "foundingDate": "2005",
-    "email": "sales@brakechambers.com",
-    "telephone": "+86-133-9585-6758",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "Block 3, No 55 Tianyang Rd, Fengqiao",
-      "addressLocality": "Zhuji",
-      "addressRegion": "Zhejiang",
-      "postalCode": "311811",
-      "addressCountry": "CN"
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${SITE_URL}/#webpage`,
+    url: SITE_URL,
+    name: 'BRC Brake Chambers | Commercial Air Brake Manufacturer',
+    description:
+      'Direct manufacturer of heavy-duty commercial air brake chambers, 30/30 spring brakes, service chambers, and air disc brake actuators replacing Bendix, Haldex, Meritor, and WABCO.',
+    isPartOf: { '@id': SITE_WEBSITE_ID },
+    about: { '@id': SITE_ORGANIZATION_ID },
+    publisher: { '@id': SITE_ORGANIZATION_ID },
+    primaryImageOfPage: {
+      '@type': 'ImageObject',
+      url: `${SITE_URL}/images/hero_image1.jpg`,
     },
-    "contactPoint": {
-      "@type": "ContactPoint",
-      "telephone": "+86-133-9585-6758",
-      "contactType": "sales",
-      "email": "sales@brakechambers.com",
-      "availableLanguage": ["English", "Chinese"]
-    },
-    "sameAs": [
-      "https://www.facebook.com/profile.php?id=61594923702878",
-      "https://www.instagram.com/brakechambers",
-      "https://www.youtube.com/@BrakeChambers",
-      "https://www.tiktok.com/@brakechambers"
-    ]
   };
 
   return (

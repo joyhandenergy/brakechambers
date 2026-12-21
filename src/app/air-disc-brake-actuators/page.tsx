@@ -10,7 +10,7 @@ import SectionHeader from '@/components/ui/SectionHeader';
 import { Disc, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
-export const revalidate = 60;
+export const revalidate = 86400;
 
 export async function generateMetadata(props: {
   searchParams?: Promise<RawSearchParams>;

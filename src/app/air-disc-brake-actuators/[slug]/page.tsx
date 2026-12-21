@@ -10,7 +10,7 @@ import { paginateItems, parsePageParam, PRODUCT_PAGE_SIZE, type RawSearchParams 
 import ProductListingLayout from '@/features/products/components/ProductListingLayout';
 import ProductDetailLayout from '@/features/products/product-detail/ProductDetailLayout';
 
-export const revalidate = 60;
+export const revalidate = 86400;
 
 export async function generateStaticParams() {
   const BRAKE_CHAMBERS = await getProducts();

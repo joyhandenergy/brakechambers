@@ -6,15 +6,19 @@ import type { Metadata } from 'next';
 import { getProducts } from '@/sanity/queries';
 import { buildPageMetadata } from '@/lib/seo';
 import { CANONICAL_OEM_BRAND_REDIRECTS, doesOemBrandMatchSlug, matchBrandChambers, normalizeBrandToken } from '@/lib/oemBrandMatching';
+
+export const revalidate = 86400;
 import ProductListCard from '@/features/products/components/ProductListCard';
 import AccessoryListCard from '@/features/products/product-detail/AccessoryListCard';
 import OEMCrossReferenceCard from '@/features/oem/components/OEMCrossReferenceCard';
 import OEMSearchForm from '@/features/oem/components/OEMSearchForm';
 import PageHeader from '@/components/layout/PageHeader';
+import BreadcrumbSchema from '@/components/layout/BreadcrumbSchema';
 import Card from '@/components/ui/Card';
 import SectionHeader from '@/components/ui/SectionHeader';
 import GlobalFAQAccordion from '@/components/ui/GlobalFAQAccordion';
 import CrossReferenceMarquee from '@/components/ui/CrossReferenceMarquee';
+import { SITE_ORGANIZATION_ID, SITE_URL, buildFaqJsonLd, buildItemListJsonLd } from '@/lib/structuredData';
 import { Truck, ArrowLeft, ShieldCheck, Settings, CheckCircle2, ChevronRight, Zap } from 'lucide-react';
 
 const OEM_BRANDS: Record<string, { name: string, type: string, desc: string }> = {
@@ -69,6 +73,65 @@ const OEM_BRANDS: Record<string, { name: string, type: string, desc: string }> =
   'generic-unbranded': { name: 'OEM Interchange', type: 'brand', desc: 'Direct aftermarket replacements for verified OEM commercial air brake part numbers.' }
 };
 
+function resolveBrandInfo(chambers: any[], canonicalBrandBase: string) {
+  if (OEM_BRANDS[canonicalBrandBase]) return OEM_BRANDS[canonicalBrandBase];
+
+  const matchedOem = chambers
+    .flatMap((c: any) => c.oemPartNumbers || [])
+    .find((oem: any) => oem?.brand && doesOemBrandMatchSlug(oem.brand, canonicalBrandBase));
+
+  if (matchedOem?.brand) {
+    return {
+      name: matchedOem.brand,
+      type: 'brand',
+      desc: `Direct aftermarket replacements for ${matchedOem.brand} commercial air brake chambers.`,
+    };
+  }
+  return null;
+}
+
+export async function generateStaticParams() {
+  const chambers = await getProducts();
+  const brandBases = new Set<string>(
+    Object.keys(OEM_BRANDS).filter((slug) => !CANONICAL_OEM_BRAND_REDIRECTS[slug])
+  );
+
+  chambers.forEach((c) => {
+    c.oemPartNumbers?.forEach((oem) => {
+      if (!oem?.brand) return;
+      const token = normalizeBrandToken(oem.brand);
+      const canonical = CANONICAL_OEM_BRAND_REDIRECTS[token] || token;
+      if (canonical) brandBases.add(canonical);
+    });
+  });
+
+  const categories: Array<{ suffix: string; filter: string | null }> = [
+    { suffix: '', filter: null },
+    { suffix: '-spring-brake-chambers', filter: 'Spring Brake' },
+    { suffix: '-service-brake-chambers', filter: 'Service Brake' },
+    { suffix: '-air-disc-brake-actuators', filter: 'Air Disc Actuator' },
+  ];
+
+  const params: Array<{ brandSlug: string }> = [];
+  brandBases.forEach((baseSlug) => {
+    const info = resolveBrandInfo(chambers, baseSlug);
+    if (!info) return;
+    categories.forEach((cat) => {
+      const hasProductMatch = matchBrandChambers(chambers, baseSlug, info.name, cat.filter).length > 0;
+      const hasOemMatch = chambers.some(
+        (c) =>
+          (!cat.filter || c.category === cat.filter) &&
+          c.oemPartNumbers?.some((oem) => doesOemBrandMatchSlug(oem.brand, baseSlug))
+      );
+      if (hasProductMatch || hasOemMatch) {
+        params.push({ brandSlug: `${baseSlug}${cat.suffix}` });
+      }
+    });
+  });
+
+  return params;
+}
+
 export async function generateMetadata(
   props: { params: Promise<{ brandSlug: string }> }
 ): Promise<Metadata> {
@@ -99,7 +162,7 @@ export async function generateMetadata(
 
   const canonicalBrandBase = CANONICAL_OEM_BRAND_REDIRECTS[brandSlug] || brandSlug;
   const canonicalSlug = `${canonicalBrandBase}${categorySuffix}`;
-  const brandInfo = OEM_BRANDS[canonicalBrandBase];
+  const brandInfo = resolveBrandInfo(BRAKE_CHAMBERS, canonicalBrandBase);
 
   if (!brandInfo) {
     return { title: 'OEM Brand Not Found', robots: { index: false, follow: true } };
@@ -152,13 +215,11 @@ export async function generateMetadata(
 
 export default async function OEMBrandPage(
   props: {
-    params: Promise<{ brandSlug: string }>,
-    searchParams?: Promise<{ [key: string]: string | string[] | undefined }>
+    params: Promise<{ brandSlug: string }>;
   }
 ) {
   const BRAKE_CHAMBERS = await getProducts();
   const params = await props.params;
-  const searchParams = props.searchParams ? await props.searchParams : undefined;
   const originalSlug = params.brandSlug;
 
   let brandSlug = originalSlug;
@@ -188,7 +249,7 @@ export default async function OEMBrandPage(
     permanentRedirect(`/oem-cross-reference/${redirectedBase}${categorySuffix}`);
   }
 
-  const brandInfo = OEM_BRANDS[brandSlug];
+  const brandInfo = resolveBrandInfo(BRAKE_CHAMBERS, brandSlug);
   if (!brandInfo) {
     notFound();
   }
@@ -470,6 +531,13 @@ export default async function OEMBrandPage(
 
         <CrossReferenceMarquee filterBrand={brandInfo.name} />
 
+        <BreadcrumbSchema
+          items={[
+            { name: 'OEM Cross-Reference', item: '/oem-cross-reference' },
+            { name: categoryNameForSeo ? `${brandInfo.name} ${categoryNameForSeo}` : brandInfo.name },
+          ]}
+        />
+
         {/* JSON-LD Schema */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{
           __html: JSON.stringify([
@@ -478,35 +546,45 @@ export default async function OEMBrandPage(
               "@type": "CollectionPage",
               "name": `${brandInfo.name} ${categoryNameForSeo || 'Brake Chamber'} Replacements`,
               "description": brandInfo.desc,
-              "url": `https://www.brakechambers.com/oem-cross-reference/${originalSlug}`,
-              "manufacturer": {
-                "@type": "Organization",
-                "name": "BRC Brake Chambers"
+              "url": `${SITE_URL}/oem-cross-reference/${originalSlug}`,
+              "publisher": {
+                "@id": SITE_ORGANIZATION_ID
               }
             },
-            {
-              "@context": "https://schema.org",
-              "@type": "FAQPage",
-              "mainEntity": [
-                {
-                  "@type": "Question",
-                  "name": `Are BRC chambers exact replacements for ${brandInfo.name}?`,
-                  "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": `Yes, BRC aftermarket chambers are engineered as exact drop-in replacements for ${brandInfo.name} equipment, featuring identical mounting hardware, port angles, and pushrod lengths.`
-                  }
-                },
-                {
-                  "@type": "Question",
-                  "name": `Will using aftermarket parts void my ${brandInfo.name} warranty?`,
-                  "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Under the Magnuson-Moss Warranty Act, it is illegal to void a warranty simply for using a high-quality aftermarket replacement part, unless they can prove the part caused the failure."
-                  }
-                }
-              ]
-            }
-          ])
+            buildItemListJsonLd(
+              `${brandInfo.name} ${categoryNameForSeo || 'Brake Chamber'} Replacements`,
+              brandInfo.desc,
+              [...matchingChambers, ...matchingAccessories].map((item) => {
+                const seg =
+                  item.category === 'Spring Brake'
+                    ? 'spring-brake-chambers'
+                    : item.category === 'Service Brake'
+                      ? 'service-brake-chambers'
+                      : item.category === 'Air Disc Actuator'
+                        ? 'air-disc-brake-actuators'
+                        : 'parts-and-kits';
+                return {
+                  name: item.name,
+                  url: `${SITE_URL}/${seg}/${item.slug}`,
+                };
+              }),
+              `${SITE_URL}/oem-cross-reference/${originalSlug}`
+            ),
+            buildFaqJsonLd([
+              {
+                q: `Are BRC chambers exact replacements for ${brandInfo.name}?`,
+                a: `Yes, BRC aftermarket chambers are engineered as exact drop-in replacements for ${brandInfo.name} equipment, featuring identical mounting hardware, port angles, and pushrod lengths.`
+              },
+              {
+                q: `Will using aftermarket parts void my ${brandInfo.name} warranty?`,
+                a: "Under the Magnuson-Moss Warranty Act, it is illegal to void a warranty simply for using a high-quality aftermarket replacement part, unless they can prove the part caused the failure."
+              },
+              {
+                q: "How accurate is the cross-reference mapping?",
+                a: "Our database is verified against manufacturer catalogs. If you have any doubts, our engineering team can manually confirm the exact cross-reference before you place an order."
+              }
+            ])
+          ].filter(Boolean))
         }} />
       </div>
     </div>

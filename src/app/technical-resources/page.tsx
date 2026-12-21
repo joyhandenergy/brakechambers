@@ -2,10 +2,11 @@ import React from 'react';
 import type { Metadata } from 'next';
 import BreadcrumbSchema from '@/components/layout/BreadcrumbSchema';
 import TechnicalResourcesClient from '@/features/technical-resources/components/TechnicalResourcesClient';
-import { getPageSeo } from '@/sanity/queries';
+import { getPageSeo, getTechnicalResources } from '@/sanity/queries';
 import { buildPageMetadata } from '@/lib/seo';
+import { SITE_ORGANIZATION_ID, SITE_URL } from '@/lib/structuredData';
 
-export const revalidate = 60;
+export const revalidate = 86400;
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getPageSeo('/technical-resources');
@@ -21,59 +22,29 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function TechnicalResourcesPage() {
+export default async function TechnicalResourcesPage() {
+  const resources = await getTechnicalResources();
+
   const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    "name": "Brake Chamber Technical Resources & Documentation",
-    "description": "Comprehensive technical library for commercial brake chambers including installation guides, size charts, stroke length specifications, caging procedures, and selection guides.",
-    "url": "https://www.brakechambers.com/technical-resources",
-    "publisher": {
-      "@type": "Organization",
-      "name": "BRC Brake Chambers",
-      "url": "https://www.brakechambers.com"
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Brake Chamber Technical Resources & Documentation',
+    description:
+      'Comprehensive technical library for commercial brake chambers including installation guides, size charts, stroke length specifications, caging procedures, and selection guides.',
+    url: `${SITE_URL}/technical-resources`,
+    publisher: {
+      '@id': SITE_ORGANIZATION_ID,
     },
-    "mainEntity": {
-      "@type": "ItemList",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "Brake Chamber Installation Guides",
-          "url": "https://www.brakechambers.com/technical-resources/installation"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "Safe Caging Procedures",
-          "url": "https://www.brakechambers.com/technical-resources/caging"
-        },
-        {
-          "@type": "ListItem",
-          "position": 3,
-          "name": "Size & Dimension Charts",
-          "url": "https://www.brakechambers.com/technical-resources/size-charts"
-        },
-        {
-          "@type": "ListItem",
-          "position": 4,
-          "name": "Stroke Length Guide & CVSA Limits",
-          "url": "https://www.brakechambers.com/technical-resources/stroke-length"
-        },
-        {
-          "@type": "ListItem",
-          "position": 5,
-          "name": "Chamber Selection Guides",
-          "url": "https://www.brakechambers.com/technical-resources/selection-guides"
-        },
-        {
-          "@type": "ListItem",
-          "position": 6,
-          "name": "Visual Identification Guide",
-          "url": "https://www.brakechambers.com/technical-resources/identification"
-        }
-      ]
-    }
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: resources.length,
+      itemListElement: resources.map((res: any, idx: number) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: res.title,
+        url: `${SITE_URL}/technical-resources/${res.slug}`,
+      })),
+    },
   };
 
   return (
@@ -82,7 +53,7 @@ export default function TechnicalResourcesPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <TechnicalResourcesClient />
+      <TechnicalResourcesClient resources={resources} />
       <BreadcrumbSchema items={[
         { name: 'Technical Resources' }
       ]} />

@@ -6,7 +6,7 @@ import ApplicationsClient from '@/features/applications/components/ApplicationsC
 import { getPageSeo } from '@/sanity/queries';
 import { buildPageMetadata } from '@/lib/seo';
 
-export const revalidate = 60;
+export const revalidate = 86400;
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getPageSeo('/applications');

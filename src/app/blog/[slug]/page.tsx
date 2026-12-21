@@ -2,6 +2,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { getBlogPosts, getBlogPostBySlug } from '@/sanity/queries';
 import BlogPostClient from '@/features/blog/components/BlogPostClient';
 import { buildPageMetadata } from '@/lib/seo';
+import { SITE_ORGANIZATION_ID, SITE_URL } from '@/lib/structuredData';
 
 interface BlogPostPageProps {
   params: Promise<{
@@ -18,7 +19,7 @@ const slugAliases: Record<string, string> = {
   'fleet-brake-maintenance-reduce-downtime-save-money': 'fleet-brake-maintenance-guide',
 };
 
-export const revalidate = 60;
+export const revalidate = 86400;
 
 function resolveSlug(slug: string): string {
   return slugAliases[slug] || slug;
@@ -83,24 +84,18 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     'description': post.metaDescription || post.excerpt,
     'image': [articleImageUrl],
     'datePublished': post.publishDate || '2024-01-01',
-    'dateModified': post.publishDate || '2024-01-01',
+    'dateModified': post.updatedAt || post.publishDate || '2024-01-01',
     'author': {
       '@type': 'Organization',
       'name': 'BRC Brake Chambers Engineering Team',
-      'url': 'https://www.brakechambers.com'
+      'url': SITE_URL
     },
     'publisher': {
-      '@type': 'Organization',
-      'name': 'BRC Brake Chambers',
-      'url': 'https://www.brakechambers.com',
-      'logo': {
-        '@type': 'ImageObject',
-        'url': 'https://www.brakechambers.com/images/logo-brc.png'
-      }
+      '@id': SITE_ORGANIZATION_ID
     },
     'mainEntityOfPage': {
       '@type': 'WebPage',
-      '@id': `https://www.brakechambers.com/blog/${canonicalSlug}`
+      '@id': `${SITE_URL}/blog/${canonicalSlug}`
     }
   };
 

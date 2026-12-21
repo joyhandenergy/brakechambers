@@ -1,37 +1,53 @@
 import type { MetadataRoute } from 'next';
-import { getProducts, getBlogPosts } from '@/sanity/queries';
+import { getProducts, getBlogPosts, getTechnicalResources } from '@/sanity/queries';
 import { BRAKE_CHAMBERS } from '@/lib/data';
 import { blogPosts as fallbackBlogPosts } from '@/data/blogPosts';
 import { APPLICATION_DATA } from '@/data/applicationsData';
+import { TECHNICAL_RESOURCES_DATA } from '@/lib/technicalResourcesData';
 import { doesOemBrandMatchSlug, getCanonicalOemBrandSlug, matchBrandChambers, normalizeBrandToken } from '@/lib/oemBrandMatching';
 import { filterSubCategoryProducts } from '@/lib/listingFilters';
 
-export const revalidate = 3600; // revalidate sitemap every hour
+export const revalidate = 86400; // revalidate sitemap every 24h (instant via /api/revalidate)
+
+const STATIC_LAST_MOD = new Date('2026-12-21T00:00:00Z');
+
+function resolveDate(raw?: string): Date {
+  if (!raw) return STATIC_LAST_MOD;
+  const parsed = new Date(raw);
+  return Number.isNaN(parsed.getTime()) ? STATIC_LAST_MOD : parsed;
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.brakechambers.com';
 
-  let products: any[] = [];
-  try {
-    products = await getProducts();
-  } catch (error) {
-    console.warn('Sitemap: Failed to fetch products from Sanity, using fallback data', error);
-    products = BRAKE_CHAMBERS;
-  }
+  const [productsResult, blogPostsResult, techResourcesResult] = await Promise.allSettled([
+    getProducts(),
+    getBlogPosts(),
+    getTechnicalResources(),
+  ]);
+
+  let products: any[] =
+    productsResult.status === 'fulfilled' && Array.isArray(productsResult.value) && productsResult.value.length > 0
+      ? productsResult.value
+      : BRAKE_CHAMBERS;
+
   if (!products || products.length === 0) {
     products = BRAKE_CHAMBERS;
   }
 
-  let blogPosts: any[] = [];
-  try {
-    blogPosts = await getBlogPosts();
-  } catch (error) {
-    console.warn('Sitemap: Failed to fetch blog posts from Sanity, using fallback data', error);
-    blogPosts = fallbackBlogPosts;
-  }
+  let blogPosts: any[] =
+    blogPostsResult.status === 'fulfilled' && Array.isArray(blogPostsResult.value) && blogPostsResult.value.length > 0
+      ? blogPostsResult.value
+      : fallbackBlogPosts;
+
   if (!blogPosts || blogPosts.length === 0) {
     blogPosts = fallbackBlogPosts;
   }
+
+  const sanityResources: any[] =
+    techResourcesResult.status === 'fulfilled' && Array.isArray(techResourcesResult.value)
+      ? techResourcesResult.value
+      : [];
 
   // Base routes
   const baseRoutes = [
@@ -71,7 +87,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/oem-cross-reference/request',
   ].map((route) => ({
     url: `${baseUrl}${route}`,
-    lastModified: new Date(),
+    lastModified: STATIC_LAST_MOD,
     changeFrequency: 'weekly' as const,
     priority: route === '' ? 1.0 : 0.8,
   }));
@@ -88,7 +104,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter((slug) => filterSubCategoryProducts(products, 'spring-brake-chambers', slug).length > 0)
     .map((slug) => ({
       url: `${baseUrl}/spring-brake-chambers/${slug}`,
-      lastModified: new Date(),
+      lastModified: STATIC_LAST_MOD,
       changeFrequency: 'weekly' as const,
       priority: 0.9,
     }));
@@ -104,7 +120,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter((slug) => filterSubCategoryProducts(products, 'service-brake-chambers', slug).length > 0)
     .map((slug) => ({
       url: `${baseUrl}/service-brake-chambers/${slug}`,
-      lastModified: new Date(),
+      lastModified: STATIC_LAST_MOD,
       changeFrequency: 'weekly' as const,
       priority: 0.9,
     }));
@@ -119,7 +135,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter((slug) => filterSubCategoryProducts(products, 'air-disc-brake-actuators', slug).length > 0)
     .map((slug) => ({
       url: `${baseUrl}/air-disc-brake-actuators/${slug}`,
-      lastModified: new Date(),
+      lastModified: STATIC_LAST_MOD,
       changeFrequency: 'weekly' as const,
       priority: 0.9,
     }));
@@ -136,7 +152,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter((slug) => filterSubCategoryProducts(products, 'parts-and-kits', slug).length > 0)
     .map((slug) => ({
       url: `${baseUrl}/parts-and-kits/${slug}`,
-      lastModified: new Date(),
+      lastModified: STATIC_LAST_MOD,
       changeFrequency: 'weekly' as const,
       priority: 0.9,
     }));
@@ -144,7 +160,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Applications (Dynamically pulls all 13 application and regional routes)
   const applicationRoutes = Object.keys(APPLICATION_DATA).map((slug) => ({
     url: `${baseUrl}/applications/${slug}`,
-    lastModified: new Date(),
+    lastModified: STATIC_LAST_MOD,
     changeFrequency: 'weekly' as const,
     priority: 0.8,
   }));
@@ -185,6 +201,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { slug: 'kenno', name: 'KENNO' },
     { slug: 'oem-interchange', name: 'OEM Interchange' },
   ];
+  // Discover any additional canonical OEM brands added dynamically in Sanity products
+  const knownBrandSlugs = new Set(oemBrands.map((b) => b.slug));
+  products.forEach((p: any) => {
+    if (Array.isArray(p.oemPartNumbers)) {
+      p.oemPartNumbers.forEach((oem: any) => {
+        if (!oem?.brand) return;
+        const cSlug = getCanonicalOemBrandSlug(oem.brand);
+        if (cSlug && !knownBrandSlugs.has(cSlug)) {
+          knownBrandSlugs.add(cSlug);
+          oemBrands.push({ slug: cSlug, name: oem.brand });
+        }
+      });
+    }
+  });
+
   const oemCategories: Array<{ suffix: string; filter: string | null }> = [
     { suffix: '', filter: null },
     { suffix: '-spring-brake-chambers', filter: 'Spring Brake' },
@@ -204,7 +235,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       return [
         {
           url: `${baseUrl}/oem-cross-reference/${brand.slug}${cat.suffix}`,
-          lastModified: new Date(),
+          lastModified: STATIC_LAST_MOD,
           changeFrequency: 'weekly' as const,
           priority: cat.suffix === '' ? 0.9 : 0.8,
         },
@@ -227,7 +258,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         seenOemUrls.add(url);
         oemPartRoutes.push({
           url,
-          lastModified: product.publishedAt ? new Date(product.publishedAt) : new Date(),
+          lastModified: resolveDate(product.updatedAt || product.publishedAt),
           changeFrequency: 'monthly' as const,
           priority: 0.7,
         });
@@ -235,17 +266,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   });
 
-  // Technical Resources
-  const technicalResources = [
-    'installation',
-    'caging',
-    'size-charts',
-    'stroke-length',
-    'selection-guides',
-    'identification',
-  ].map((slug) => ({
+  // Technical Resources synced dynamically with Sanity + built-in technical library
+  const resourceMap = new Map<string, Date>();
+  Object.keys(TECHNICAL_RESOURCES_DATA).forEach((slug) => resourceMap.set(slug, STATIC_LAST_MOD));
+  sanityResources.forEach((res: any) => {
+    if (res?.slug) {
+      resourceMap.set(res.slug, resolveDate(res.updatedAt || res.publishedAt));
+    }
+  });
+  const technicalResources = Array.from(resourceMap.entries()).map(([slug, lastMod]) => ({
     url: `${baseUrl}/technical-resources/${slug}`,
-    lastModified: new Date(),
+    lastModified: lastMod,
     changeFrequency: 'monthly' as const,
     priority: 0.8,
   }));
@@ -260,7 +291,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     return {
       url: `${baseUrl}/${categoryPrefix}/${product.slug}`,
-      lastModified: product.publishedAt ? new Date(product.publishedAt) : new Date(),
+      lastModified: resolveDate(product.updatedAt || product.publishedAt),
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     };
@@ -269,7 +300,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Blog Posts from Sanity (or fallback)
   const blogRoutes = blogPosts.map((post) => ({
     url: `${baseUrl}/blog/${post.slug}`,
-    lastModified: post.publishDate ? new Date(post.publishDate) : new Date(),
+    lastModified: resolveDate(post.updatedAt || post.publishDate),
     changeFrequency: 'monthly' as const,
     priority: 0.7,
   }));

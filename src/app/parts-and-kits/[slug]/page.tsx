@@ -10,7 +10,18 @@ import { paginateItems, parsePageParam, PRODUCT_PAGE_SIZE, type RawSearchParams 
 import ProductListingLayout from '@/features/products/components/ProductListingLayout';
 import ProductDetailLayout from '@/features/products/product-detail/ProductDetailLayout';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 86400;
+
+export async function generateStaticParams() {
+  const allProducts = await getProducts();
+  const categories = Object.keys(CHAMBER_PARTS_KITS_META)
+    .filter((slug) => filterSubCategoryProducts(allProducts, 'parts-and-kits', slug).length > 0)
+    .map((slug) => ({ slug }));
+  const partsProducts = allProducts
+    .filter((p) => p.category === 'Parts & Kits')
+    .map((p) => ({ slug: p.slug }));
+  return [...categories, ...partsProducts];
+}
 
 export async function generateMetadata(
   props: { params: Promise<{ slug: string }>; searchParams?: Promise<RawSearchParams> }

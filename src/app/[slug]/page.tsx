@@ -6,7 +6,7 @@ import { buildPageMetadata } from '@/lib/seo';
 
 export const dynamicParams = true;
 
-export const revalidate = 60;
+export const revalidate = 86400;
 
 function getCategoryPath(category: string): string {
   if (category === 'Spring Brake') return 'spring-brake-chambers';

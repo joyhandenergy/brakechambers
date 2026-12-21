@@ -74,6 +74,7 @@ export interface BrakeChamber {
   promoVideoUrl?: string;
   stock: number;
   publishedAt: string;
+  updatedAt?: string;
   moq?: number; // Minimum Order Quantity for wholesale
   palletQuantity?: number; // Units per pallet
   seo?: {
@@ -96,6 +97,7 @@ export interface BrakeAccessory {
   galleryUrls: string[];
   stock: number;
   publishedAt: string;
+  updatedAt?: string;
 }
 
 export interface BlogPost {
@@ -110,6 +112,7 @@ export interface BlogPost {
   featuredImageUrl: string;
   imageUrl?: string;
   publishDate: string;
+  updatedAt?: string;
   date?: string;
   category: string;
   readTime: string;

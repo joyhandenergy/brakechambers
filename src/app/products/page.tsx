@@ -11,7 +11,7 @@ import { buildPageMetadata } from '@/lib/seo';
 import { filterProductsBySearchParams } from '@/lib/listingFilters';
 import { getSingleParam, paginateItems, parsePageParam, PRODUCT_PAGE_SIZE, type RawSearchParams } from '@/lib/pagination';
 
-export const revalidate = 60;
+export const revalidate = 86400;
 
 export async function generateMetadata(props: {
   searchParams?: Promise<RawSearchParams>;

@@ -9,9 +9,12 @@ import GlobalFAQAccordion from '@/components/ui/GlobalFAQAccordion';
 import Card from '@/components/ui/Card';
 import SectionHeader from '@/components/ui/SectionHeader';
 
-import { client } from '@/sanity/lib/client';
+import { getTechnicalResourceBySlug, getTechnicalResources } from '@/sanity/queries';
 import { TECHNICAL_RESOURCES_DATA, SEO_DATA } from '@/lib/technicalResourcesData';
 import { buildPageMetadata } from '@/lib/seo';
+import { SITE_ORGANIZATION_ID, SITE_URL, buildFaqJsonLd } from '@/lib/structuredData';
+
+export const revalidate = 86400;
 
 const RESOURCE_PRODUCT_CTA: Record<
   string,
@@ -58,24 +61,14 @@ const RESOURCE_PRODUCT_CTA: Record<
 export async function generateMetadata(props: { params: Promise<{ resourceSlug: string }> }): Promise<Metadata> {
   const params = await props.params;
   const { resourceSlug } = params;
-  
-  let data: any = null;
-  try {
-    data = await client.fetch(
-      `*[_type == "technicalResource" && slug.current == $slug][0]`,
-      { slug: resourceSlug }
-    );
-  } catch (e) {
-    // Sanity error fallback
-  }
 
-  const fallbackData = TECHNICAL_RESOURCES_DATA[resourceSlug];
+  const data = await getTechnicalResourceBySlug(resourceSlug);
   const seo = SEO_DATA[resourceSlug];
 
-  if (!data && !fallbackData) return { title: 'Resource Not Found' };
+  if (!data) return { title: 'Resource Not Found' };
 
-  const title = data?.seo?.metaTitle || seo?.metaTitle || `${data?.title || fallbackData?.title} | Technical Resources | BRC`;
-  const description = data?.seo?.metaDescription || seo?.metaDescription || data?.description || fallbackData?.description;
+  const title = data?.seo?.metaTitle || seo?.metaTitle || `${data?.title} | Technical Resources | BRC`;
+  const description = data?.seo?.metaDescription || seo?.metaDescription || data?.description;
   const keywords = data?.seo?.keywords || (seo?.keywords ? seo.keywords.split(', ') : undefined);
 
   return buildPageMetadata({
@@ -90,13 +83,11 @@ export async function generateMetadata(props: { params: Promise<{ resourceSlug: 
 }
 
 export async function generateStaticParams() {
-  let slugs: string[] = [];
-  try {
-    slugs = await client.fetch(`*[_type == "technicalResource"].slug.current`);
-  } catch (e) {
-    // fallback
-  }
-  const allSlugs = new Set([...slugs, ...Object.keys(TECHNICAL_RESOURCES_DATA)]);
+  const resources = await getTechnicalResources();
+  const allSlugs = new Set<string>([
+    ...resources.map((r: any) => r?.slug).filter(Boolean),
+    ...Object.keys(TECHNICAL_RESOURCES_DATA),
+  ]);
   return Array.from(allSlugs).map((slug: string) => ({
     resourceSlug: slug,
   }));
@@ -105,45 +96,15 @@ export async function generateStaticParams() {
 export default async function TechnicalResourcePage(props: { params: Promise<{ resourceSlug: string }> }) {
   const params = await props.params;
   const { resourceSlug } = params;
-  
-  let data: any = null;
-  try {
-    data = await client.fetch(
-      `*[_type == "technicalResource" && slug.current == $slug][0]`,
-      { slug: resourceSlug },
-      { next: { revalidate: 60 } }
-    );
-  } catch (e) {
-    // fallback
-  }
 
-  if (!data) {
-    data = TECHNICAL_RESOURCES_DATA[resourceSlug];
-  }
+  const data = await getTechnicalResourceBySlug(resourceSlug);
 
   if (!data) {
     notFound();
   }
 
-  // Fetch all for sidebar
-  let allResources: any[] = [];
-  try {
-    allResources = await client.fetch(
-      `*[_type == "technicalResource"] | order(category asc, title asc) { title, category, "slug": slug.current }`,
-      {},
-      { next: { revalidate: 60 } }
-    );
-  } catch (e) {
-    // fallback
-  }
-
-  if (!allResources || allResources.length === 0) {
-    allResources = Object.entries(TECHNICAL_RESOURCES_DATA).map(([slug, item]: [string, any]) => ({
-      title: item.title,
-      category: item.category,
-      slug
-    }));
-  }
+  // Reuses cached bulk technical resources query for sidebar navigation
+  const allResources = await getTechnicalResources();
 
   const seo = data.seo || SEO_DATA[resourceSlug];
 
@@ -168,34 +129,41 @@ export default async function TechnicalResourcePage(props: { params: Promise<{ r
     "@type": "TechArticle",
     "headline": seo?.metaTitle || data.title,
     "description": seo?.metaDescription || data.description,
-    "url": `https://www.brakechambers.com/technical-resources/${resourceSlug}`,
+    "url": `${SITE_URL}/technical-resources/${resourceSlug}`,
     "author": {
-      "@type": "Organization",
-      "name": "BRC Brake Chambers",
-      "url": "https://www.brakechambers.com"
+      "@id": SITE_ORGANIZATION_ID
     },
     "publisher": {
-      "@type": "Organization",
-      "name": "BRC Brake Chambers",
-      "url": "https://www.brakechambers.com"
+      "@id": SITE_ORGANIZATION_ID
     },
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": `https://www.brakechambers.com/technical-resources/${resourceSlug}`
+      "@id": `${SITE_URL}/technical-resources/${resourceSlug}`
     },
     "about": {
       "@type": "Thing",
       "name": "Commercial Vehicle Brake Chambers"
     },
     "datePublished": "2024-01-15T08:00:00Z",
-    "dateModified": new Date().toISOString()
+    "dateModified": data.updatedAt || "2026-12-21T00:00:00Z"
   };
+
+  const extractedFaqs = Array.isArray(data.sections)
+    ? data.sections.flatMap((section: any) =>
+        Array.isArray(section?.faqs)
+          ? section.faqs.map((f: any) => ({ q: f.question, a: f.answer }))
+          : []
+      )
+    : [];
+  const faqJsonLd = buildFaqJsonLd(extractedFaqs);
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqJsonLd ? [jsonLd, faqJsonLd] : jsonLd),
+        }}
       />
       <BreadcrumbSchema items={[
         { name: 'Technical Resources', item: '/technical-resources' },

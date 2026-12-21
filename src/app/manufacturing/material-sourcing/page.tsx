@@ -5,7 +5,7 @@ import MaterialSourcingClient from '@/features/manufacturing/components/Material
 import { getPageSeo } from '@/sanity/queries';
 import { buildPageMetadata } from '@/lib/seo';
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getPageSeo('/manufacturing/material-sourcing');

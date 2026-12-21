@@ -6,7 +6,7 @@ import { buildPageMetadata } from '@/lib/seo';
 import { filterBlogPostsBySearchParams } from '@/lib/listingFilters';
 import { BLOG_PAGE_SIZE, getSingleParam, paginateItems, parsePageParam, type RawSearchParams } from '@/lib/pagination';
 
-export const revalidate = 60;
+export const revalidate = 86400;
 
 export async function generateMetadata(props: {
   searchParams?: Promise<RawSearchParams>;

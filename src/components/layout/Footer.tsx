@@ -40,11 +40,10 @@ export default function Footer() {
         {/* Gradients to fade harsh edges. On mobile it fades the top edge. On desktop it fades the left edge. */}
         <div className="absolute inset-0 bg-gradient-to-b md:bg-gradient-to-r from-navy-900 via-navy-900/60 to-transparent z-10"></div>
         <Image 
-          src="/images/footer-sparks.jpg?v=3"
+          src="/images/footer-sparks.jpg"
           alt="Manufacturing Brake Chambers"
           fill
-          sizes="100vw"
-          unoptimized={true}
+          sizes="(max-width: 768px) 100vw, 700px"
           className="object-cover object-center md:object-[75%_center]"
         />
       </div>

@@ -13,6 +13,7 @@ import GlobalFAQAccordion from '@/components/ui/GlobalFAQAccordion';
 import RelatedProducts from './RelatedProducts';
 import CrossReferenceMarquee from '@/components/ui/CrossReferenceMarquee';
 import SectionHeader from '@/components/ui/SectionHeader';
+import { buildFaqJsonLd, buildProductJsonLd } from '@/lib/structuredData';
 
 export default function ProductDetailLayout({
   product,
@@ -39,46 +40,24 @@ export default function ProductDetailLayout({
     }, 400);
   };
 
-  const productDescriptionText = typeof product.description === 'string'
-    ? product.description.replace(/<[^>]+>/g, '').trim()
-    : `${product.name} manufactured by BRC. High quality commercial brake chamber tested to IATF 16949 standards.`;
+  const productJsonLd = buildProductJsonLd({
+    product,
+    categoryPath,
+    categoryName,
+    defaultPrice: '29.99',
+  });
 
-  const productImages = (product.galleryUrls && product.galleryUrls.length > 0)
-    ? product.galleryUrls.map((img: string) => img.startsWith('http') ? img : `https://www.brakechambers.com${img.startsWith('/') ? '' : '/'}${img}`)
-    : ['https://www.brakechambers.com/images/logo-brc.png'];
-
-  const productJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    'name': product.name,
-    'image': productImages,
-    'description': productDescriptionText,
-    'sku': product.slug,
-    'mpn': product.modelDesignation || product.slug,
-    'brand': {
-      '@type': 'Brand',
-      'name': 'BRC Brake Chambers'
+  const productFaqs = [
+    {
+      q: `What does the ${product.name} replace?`,
+      a: `It is an exact aftermarket replacement for ${isChamber && product.oemPartNumbers && product.oemPartNumbers.length > 0 ? product.oemPartNumbers.map((p: any) => p.brand + ' ' + p.partNumber).join(', ') : 'major OEM brands like Bendix, Meritor, and Haldex'}.`,
     },
-    'manufacturer': {
-      '@type': 'Organization',
-      'name': 'BRC Brake Chambers',
-      'url': 'https://www.brakechambers.com'
+    {
+      q: `Is this ${isChamber ? product.type : 'component'} covered by warranty?`,
+      a: 'Yes, all BRC products are rigorously tested in our Automotive Standards facility and backed by a comprehensive industry warranty against manufacturing defects.',
     },
-    'category': product.category || categoryName,
-    'offers': {
-      '@type': 'Offer',
-      'url': `https://www.brakechambers.com/${categoryPath}/${product.slug}`,
-      'priceCurrency': 'USD',
-      'price': product.priceUSD ? String(product.priceUSD) : '29.99',
-      'priceValidUntil': '2028-12-31',
-      'itemCondition': 'https://schema.org/NewCondition',
-      'availability': 'https://schema.org/InStock',
-      'seller': {
-        '@type': 'Organization',
-        'name': 'BRC Brake Chambers'
-      }
-    }
-  };
+  ];
+  const productFaqJsonLd = buildFaqJsonLd(productFaqs);
 
   return (
     <>
@@ -86,6 +65,12 @@ export default function ProductDetailLayout({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
       />
+      {productFaqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(productFaqJsonLd) }}
+        />
+      )}
       <div className="container mx-auto px-4 lg:px-8 py-8 max-w-[1920px]">
         <Breadcrumb items={[{ label: categoryName, href: `/${categoryPath}` }, { label: product.name }]} />
 
@@ -410,16 +395,7 @@ export default function ProductDetailLayout({
               accentColor="amber"
               className="!mb-8 md:!mb-10"
             />
-            <GlobalFAQAccordion faqs={[
-              {
-                q: `What does the ${product.name} replace?`,
-                a: `It is an exact aftermarket replacement for ${isChamber && product.oemPartNumbers && product.oemPartNumbers.length > 0 ? product.oemPartNumbers.map((p: any) => p.brand + ' ' + p.partNumber).join(', ') : 'major OEM brands like Bendix, Meritor, and Haldex'}.`
-              },
-              {
-                q: `Is this ${isChamber ? product.type : 'component'} covered by warranty?`,
-                a: "Yes, all BRC products are rigorously tested in our Automotive Standards facility and backed by a comprehensive industry warranty against manufacturing defects."
-              }
-            ]} />
+            <GlobalFAQAccordion faqs={productFaqs} />
           </div>
         </section>
       </div>

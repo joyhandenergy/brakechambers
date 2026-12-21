@@ -15,7 +15,45 @@ import GlobalFAQAccordion from '@/components/ui/GlobalFAQAccordion';
 import RotatingWatermark from '@/components/ui/RotatingWatermark';
 import { TECHNICAL_RESOURCES_DATA } from '@/lib/technicalResourcesData';
 
-export default function TechnicalResourcesClient() {
+interface TechnicalResourceHubItem {
+  slug: string;
+  title: string;
+  description?: string;
+  category?: string;
+}
+
+export default function TechnicalResourcesClient({
+  resources = [],
+}: {
+  resources?: TechnicalResourceHubItem[];
+}) {
+  const coreSlugs = new Set([
+    'installation',
+    'caging',
+    'size-charts',
+    'stroke-length',
+    'selection-guides',
+    'identification',
+  ]);
+
+  const extraInstallItems = resources
+    .filter((r) => r?.slug && !coreSlugs.has(r.slug) && /install|maint|cag|repair/i.test(r.category || ''))
+    .map((r) => ({
+      title: r.title,
+      subtitle: r.description || 'Engineering technical resource and shop guide.',
+      slug: r.slug,
+      icon: <Wrench className="w-5 h-5" />,
+    }));
+
+  const extraSpecItems = resources
+    .filter((r) => r?.slug && !coreSlugs.has(r.slug) && !/install|maint|cag|repair/i.test(r.category || ''))
+    .map((r) => ({
+      title: r.title,
+      subtitle: r.description || 'Technical sizing chart and reference data.',
+      slug: r.slug,
+      icon: <FileText className="w-5 h-5" />,
+    }));
+
   const categories = [
     {
       id: 'installation',
@@ -35,7 +73,8 @@ export default function TechnicalResourcesClient() {
           subtitle: 'Critical safety procedures for manually caging spring brakes during maintenance.',
           slug: 'caging',
           icon: <Shield className="w-5 h-5" />,
-        }
+        },
+        ...extraInstallItems,
       ],
     },
     {
@@ -69,6 +108,7 @@ export default function TechnicalResourcesClient() {
           slug: 'identification',
           icon: <Eye className="w-5 h-5" />,
         },
+        ...extraSpecItems,
       ],
     }
   ];

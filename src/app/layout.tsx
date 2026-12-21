@@ -10,6 +10,7 @@ import EventModal from '@/components/layout/EventModal';
 import GlobalSearchModal from '@/components/ui/GlobalSearchModal';
 import Script from 'next/script';
 import NextTopLoader from 'nextjs-toploader';
+import { buildGlobalGraphJsonLd } from '@/lib/structuredData';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-space-grotesk', display: 'swap' });
@@ -78,6 +79,8 @@ export default function RootLayout({
         <link rel="icon" href="/favicon-96x96.png" sizes="96x96" type="image/png" />
         <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="alternate" type="text/plain" title="BRC Brake Chambers LLM Context" href="/llms.txt" />
+        <link rel="alternate" type="text/plain" title="BRC Brake Chambers Full Technical Context" href="/llms-full.txt" />
         <link rel="preconnect" href="https://translate.googleapis.com" crossOrigin="anonymous" />
         <Script id="splash-check" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: `
           try {
@@ -93,6 +96,10 @@ export default function RootLayout({
         `}} />
       </head>
       <body suppressHydrationWarning className={`${inter.variable} ${spaceGrotesk.variable} font-sans bg-[#F8FAFC] text-navy-900 flex flex-col min-h-screen overflow-x-clip`}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(buildGlobalGraphJsonLd()) }}
+        />
 
         <NextTopLoader
           color="#FFB000"

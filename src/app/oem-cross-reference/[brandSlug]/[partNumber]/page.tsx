@@ -5,9 +5,14 @@ import type { Metadata } from 'next';
 import { getProducts } from '@/sanity/queries';
 import { buildPageMetadata } from '@/lib/seo';
 import { doesOemBrandMatchSlug, getCanonicalOemBrandSlug, normalizeBrandToken } from '@/lib/oemBrandMatching';
+
+export const revalidate = 86400;
 import ProductListCard from '@/features/products/components/ProductListCard';
 import PageHeader from '@/components/layout/PageHeader';
+import BreadcrumbSchema from '@/components/layout/BreadcrumbSchema';
 import CrossReferenceMarquee from '@/components/ui/CrossReferenceMarquee';
+import GlobalFAQAccordion from '@/components/ui/GlobalFAQAccordion';
+import { SITE_URL, buildFaqJsonLd, buildProductJsonLd } from '@/lib/structuredData';
 import { CheckCircle2, CheckCircle, ShieldCheck, ArrowRight, Settings2, Replace, BadgeCheck } from 'lucide-react';
 
 export async function generateStaticParams() {
@@ -178,41 +183,44 @@ export default async function OEMPartNumberPage(
     params.brandSlug === 'oem-interchange';
 
   const categoryPath = getCategoryPath(matchedChamber.category);
+  const canonicalUrl = `${SITE_URL}/oem-cross-reference/${canonicalBrandSlug}/${canonicalPartSlug}`;
+  const productJsonLd = buildProductJsonLd({
+    product: matchedChamber,
+    categoryPath,
+    url: canonicalUrl,
+    nameOverride: `${matchedChamber.name} (Direct Replacement for OEM ${oemOriginalPart})`,
+    descriptionOverride: `Direct 1:1 aftermarket replacement for ${isGeneric ? `OEM brake chamber part number ${oemOriginalPart}` : `${oemOriginalBrand} brake chamber part number ${oemOriginalPart}`}. Guaranteed fit, form, and function.`,
+    mpnOverride: oemOriginalPart,
+    defaultPrice: '45.00',
+  });
+  const oemFaqs = [
+    {
+      q: `What is the BRC replacement for ${isGeneric ? `OEM #${oemOriginalPart}` : `${oemOriginalBrand} ${oemOriginalPart}`}?`,
+      a: `The BRC ${matchedChamber.name} (${matchedChamber.type}, ${matchedChamber.strokeSize}) is a verified 1:1 direct-fit replacement for ${isGeneric ? `OEM part ${oemOriginalPart}` : `${oemOriginalBrand} ${oemOriginalPart}`} with matching mounting studs, ports, and pushrod geometry.`,
+    },
+    {
+      q: `Does ${matchedChamber.name} require bracket or airline modifications to replace ${oemOriginalPart}?`,
+      a: `No. It features matching bolt spacing (${matchedChamber.specifications?.mountingBoltSpacing || 'OEM standard'}) and inlet port threads (${matchedChamber.specifications?.inletPortThreadSize || matchedChamber.specifications?.portSize || 'OEM standard'}) for drop-in installation.`,
+    },
+  ];
+  const oemFaqJsonLd = buildFaqJsonLd(oemFaqs);
 
   return (
     <div className="bg-slate-50 min-h-screen pb-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org/",
-            "@type": "Product",
-            "name": `${matchedChamber.name} (Direct Replacement for OEM ${oemOriginalPart})`,
-            "image": [
-              (matchedChamber.imageUrl || '/productsImage/brc-t16-single-brake-1.jpg').startsWith('http')
-                ? (matchedChamber.imageUrl || '/productsImage/brc-t16-single-brake-1.jpg')
-                : `https://www.brakechambers.com${matchedChamber.imageUrl || '/productsImage/brc-t16-single-brake-1.jpg'}`
-            ],
-            "description": `Direct 1:1 aftermarket replacement for OEM brake chamber part number ${oemOriginalPart}. Guaranteed fit, form, and function.`,
-            "mpn": oemOriginalPart,
-            "sku": matchedChamber.slug,
-            "brand": {
-              "@type": "Brand",
-              "name": "BRC Brake Chambers"
-            },
-            "offers": {
-              "@type": "Offer",
-              "url": `https://www.brakechambers.com/oem-cross-reference/${params.brandSlug}/${params.partNumber}`,
-              "priceCurrency": "USD",
-              "price": matchedChamber.priceUSD || "45.00",
-              "availability": "https://schema.org/InStock",
-              "seller": {
-                "@type": "Organization",
-                "name": "BRC Brake Chambers"
-              }
-            }
-          })
+          __html: JSON.stringify(oemFaqJsonLd ? [productJsonLd, oemFaqJsonLd] : productJsonLd),
         }}
+      />
+      <BreadcrumbSchema
+        items={[
+          { name: 'OEM Cross-Reference', item: '/oem-cross-reference' },
+          ...(isGeneric
+            ? [{ name: 'Interchange Database', item: '/oem-cross-reference/database' }]
+            : [{ name: oemOriginalBrand, item: `/oem-cross-reference/${canonicalBrandSlug}` }]),
+          { name: oemOriginalPart },
+        ]}
       />
       <PageHeader 
         badge="Direct Replacement"
@@ -362,6 +370,14 @@ export default async function OEMPartNumberPage(
                    Search Another Part
                  </Link>
               </div>
+            </div>
+
+            {/* OEM Interchange FAQs for AEO */}
+            <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+              <h3 className="text-xl font-bold text-navy-900 mb-5">
+                {isGeneric ? `OEM ${oemOriginalPart}` : `${oemOriginalBrand} ${oemOriginalPart}`} Interchange FAQs
+              </h3>
+              <GlobalFAQAccordion faqs={oemFaqs} />
             </div>
           </div>
           
