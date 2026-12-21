@@ -97,6 +97,22 @@
   }
 }
 
+/* Keep Sanity Studio UI isolated from site heading base styles */
+@layer base {
+  #sanity h1,
+  #sanity h2,
+  #sanity h3,
+  #sanity h4,
+  #sanity h5,
+  #sanity h6 {
+    font-weight: revert;
+    color: revert;
+    line-height: revert;
+    margin-bottom: 0;
+    font-size: revert;
+  }
+}
+
 /* Google Translate UI Overrides */
 /* Hide the top banner */
 .skiptranslate iframe,
